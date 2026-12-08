@@ -8,7 +8,7 @@
 
 **[在浏览器里试用 →](https://chumaniac.github.io/marine-fisheries-app/)** · [下载 Mac 版（Apple 芯片）](https://github.com/Chumaniac/marine-fisheries-app/releases/tag/user-2026.11.19)
 
-试用页使用预置的示例数据，不连接设备、识别模型或外部服务。
+试用页使用预置的示例数据，不连接设备、识别模型或外部服务。页面跟随系统的浅色或深色外观，也可以用右上角的按钮切换；按 1、2、3 在三个工作区之间切换。
 
 [![澜知海洋的观测趋势、网络状态与批次证据界面](docs/preview/online.png)](https://chumaniac.github.io/marine-fisheries-app/)
 
