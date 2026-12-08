@@ -7,5 +7,3 @@
 会话、批次、过滤范围、版本或联网状态改变时，旧快照失效并提示重新查询。失效会话隐藏摘要；未知、格式不完整及超过队列范围的输入不会显示完成结论。只检查当前账户元数据，不读取请求正文、附件或原始错误。输入最多1000条、当前账户最多100条；动作列表固定最多7项。显示内容没有变化时保留原DOM，防止轮询打断键盘焦点。业务IndexedDB保留，静态壳缓存更新为v12。
 
 方法参考：[Paperclip有界只读任务历史](https://github.com/paperclipai/paperclip/blob/9179d8dcc3e908c217fde4f63c9d08ccf8132eeb/packages/paperclip-runner/src/protocol-actions/get-task-history.ts)（MIT）与[OpenShell分类、证据和处理建议](https://github.com/NVIDIA/OpenShell/blob/0bfa1e8b0261ca34aee134dda2829aa15f2a7b90/crates/openshell-prover/src/report.rs)（Apache-2.0）；固定2026-10-19热榜审查版本，未引入上游服务或改变运行权限。
-
-本轮验证区分纯状态规则、合成回环API/浏览器、已安装模型与原始证据复用。摘要功能不构成现场预测效果、真实业务或生产验收。

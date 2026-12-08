@@ -111,15 +111,13 @@ docker run --rm --memory 1g -v "$PWD/chaincode:/src" -w /src golang:1.24 go test
 
 最后一个命令向本项目 Kafka 写入独立 `stream-check` 租户的合成测试事件，验证去重和超迟到旁路。生产目标、外部扫描、付费生成及真实渔业作业不在这些命令中。
 
-## 2026-10-12 新增软件的使用
-
-当前完成证据以 [软件闭环交付](software-completion.md) 为准。本机 `trace-common` 已在用户明确批准后升级至 **1.2 / sequence 3**；不要再次执行旧版本部署示例覆盖它。
+## 身份与运维
 
 - 自动预测：API 生命周期每 60 秒检查标签，正常接入 `/v1/labels` 和事件即可，不需要调用训练接口。`/v1/forecast-models/{version}/promote` 只能选择已通过门禁的同租户模型，用于明确的操作员回滚。相同输入复用候选，拒绝的模型不替换现役模型。`/health` 可检查预测调度是否异常。
 - 流转：页面可以创建、变更状态、发起/接收交接、登记加工和冷链；本地测试可选择捕捞或加工机构后重新连接。生产身份由成员注册表决定，不能通过这个演示入口取得。`/v1/ledger/status` 显示待提交/未知/已确认命令；`/v1/batches/{id}/ledger-verify` 实际核对账本。超时重复同步会查原回执，不修改请求内容碰运气。
 - 离线文件每件 256KiB；恢复先同步同一依赖链的前置操作。冲突记录不会自动改写预期版本。需要用户核对后重试，或明确删除本地待处理记录；这不删除服务端记录。手工冷链上下限是该批次输入要求，系统没有编造通用食品安全温度。
 
-外部身份模式设置 `MARINE_MODE=production`、`MARINE_OIDC_ISSUER`、`MARINE_OIDC_AUDIENCE`（默认 marine-api）、`MARINE_OIDC_JWKS_FILE` 和 `MARINE_MEMBERS_FILE`。JWKS 只含 RSA 公钥，使用 RS256；令牌中的 tenant/role 不取代成员表。成员文件按 subject 映射 `tenant`、`role`、必填 `organization`（Org1MSP 或 Org2MSP）、可选 `disabled/deviceId`。文件变更可撤销成员或轮换公钥；私钥不放进应用。操作员通过 `PUT /v1/devices/{id}` 注册 `siteId/enabled`，设备成员只能上传对应设备及站点。生产浏览器入口已提供OIDC Code + PKCE会话登录，具体配置见[生产接入准备](production-readiness.md)；外部设备/API仍使用已验证的Bearer，演示身份在生产模式禁用。
+外部身份模式设置 `MARINE_MODE=production`、`MARINE_OIDC_ISSUER`、`MARINE_OIDC_AUDIENCE`（默认 marine-api）、`MARINE_OIDC_JWKS_FILE` 和 `MARINE_MEMBERS_FILE`。JWKS 只含 RSA 公钥，使用 RS256；令牌中的 tenant/role 不取代成员表。成员文件按 subject 映射 `tenant`、`role`、必填 `organization`（Org1MSP 或 Org2MSP）、可选 `disabled/deviceId`。文件变更可撤销成员或轮换公钥；私钥不放进应用。操作员通过 `PUT /v1/devices/{id}` 注册 `siteId/enabled`，设备成员只能上传对应设备及站点。生产浏览器入口已提供OIDC Code + PKCE会话登录，具体配置见[部署到自己的服务器](production-readiness.md)；外部设备/API仍使用已验证的Bearer，演示身份在生产模式禁用。
 
 Kafka Python 客户端可通过 `KAFKA_CLIENT_CONFIG_FILE` 读取只含安全配置的 JSON（`security_protocol`、证书路径及所需 SASL 字段）；Flink 使用 `KAFKA_PROPERTIES_FILE` 的标准 Java properties。生产模式必须使用 SSL/SASL_SSL。ACL 由实际 broker 管理，不因提供配置入口就已部署。`FLINK_CHECKPOINT_URI` 默认指向专用命名卷；跨主机存储需按目标环境配置兼容插件和权限。
 
@@ -151,8 +149,7 @@ Kafka Python 客户端可通过 `KAFKA_CLIENT_CONFIG_FILE` 读取只含安全配
 
 独立验证工具：`tools.verify_operations`（恢复/签名/查询资源），`tools.verify_forecast_cycle`（新合成站点自动预测），`tools.verify_logistics`（稳定请求的双组织链路），`tools.verify_stream`（流去重和超迟到）。脚本里的现有 checkpoint/成功报告应先检查并复用，不为了重复截图重新造一轮业务。
 
-
-## 2026-10-15 有界读取与投递恢复
+## 有界读取与投递恢复
 
 - 服务端 outbox 每轮最多 100 条，每条自动尝试最多 8 次；耗尽后为 `action_required`，原 ID/payload 保留。运维页列出待核对事件（每页 100 条），操作员填写核查说明后重新尝试同一原请求，审计与重置同事务提交。待核对事件也计入受理积压限额。
 - 浏览器离线队列最多自动尝试 8 次或 24 小时，永久冲突也保留等待人工处理。核对后重试会重置本轮预算，保持原请求 ID、依赖及账户范围；独立批次继续同步。投递确认仍以服务端回执为准。
