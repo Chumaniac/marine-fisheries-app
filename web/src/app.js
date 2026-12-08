@@ -294,7 +294,7 @@ async function enqueueOperation(path,body,file=null,batchId=null){
    const pending=queue.find(item=>item.path===path&&item.body?.batchId===body.batchId);
    if(pending){
     if((pending.collectionId??null)!==collectionId||['speciesId','massGrams','areaCode'].some(key=>pending.body[key]!==body[key]))
-     throw Error('此批次编号的待同步记录不一致。请在同步队列核对原记录，当前输入仍保留。');
+     throw Error('同一编号已有不同内容待同步。请先查看「待同步操作」。');
     return {requestId:pending.requestId,duplicate:true};
    }
   }
@@ -314,8 +314,8 @@ async function enqueueOperation(path,body,file=null,batchId=null){
 }
 submit('batch-form',async()=>{
  const result=await enqueueOperation('/v1/batches',{requestId:crypto.randomUUID(),batchId:$('batch-id').value,speciesId:$('species').value,massGrams:Number($('mass').value),areaCode:$('area').value});
- if(result.queued)return result.duplicate?'已沿用本机原请求。请查看同步队列。':result.received?'批次已收件，工单关联待重试。':'批次已保存到本机，请查看同步队列。';
- return '批次已保存到服务端。';
+ if(result.queued)return result.received?'批次已同步，工单待更新。':result.duplicate?'此批次已在待同步列表。':'批次待同步。';
+ return '批次已登记。';
 });
 async function traceSelected(id=$('batch-list').value,page='all'){
  if(!id)throw new Error('请先选择批次');
