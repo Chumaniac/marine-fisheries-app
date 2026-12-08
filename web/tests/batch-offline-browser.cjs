@@ -24,11 +24,11 @@ const { chromium, expect } = require(process.env.PLAYWRIGHT_MODULE || '@playwrig
     await submit.click();
     await expect(page.locator('#pending')).toHaveText('1');
     await submit.click();
-    await expect(form.locator('.form-feedback')).toContainText('沿用本机原请求', {timeout:4000});
+    await expect(form.locator('.form-feedback')).toHaveText('此批次已在待同步列表。', {timeout:4000});
     await expect(page.locator('#pending')).toHaveText('1');
     await form.locator('#mass').fill('1100');
     await submit.click();
-    await expect(form.locator('.form-feedback')).toContainText('待同步记录不一致');
+    await expect(form.locator('.form-feedback')).toContainText('同一编号已有不同内容待同步');
     await expect(page.locator('#pending')).toHaveText('1');
     await context.setOffline(false);
     await page.locator('#connect').click();
