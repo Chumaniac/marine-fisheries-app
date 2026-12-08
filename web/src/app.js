@@ -48,6 +48,19 @@ const protectedInputForms=['collection-form','environment-form','catch-form','ba
 const workspaces=createWorkspaces({document,window,onChange:name=>{if(name==='overview'&&lastOverview)paintOverview(lastOverview);}});
 const databaseReady=new Promise((resolve,reject)=>{const open=indexedDB.open('marine-local-v1',2);open.onupgradeneeded=()=>{for(const name of ['snapshots','identity'])if(!open.result.objectStoreNames.contains(name))open.result.createObjectStore(name);if(!open.result.objectStoreNames.contains('queue'))open.result.createObjectStore('queue',{keyPath:'requestId'});};open.onsuccess=()=>{database=open.result;resolve();};open.onerror=()=>reject(open.error);});
 async function transact(store,operation,access='readwrite'){await databaseReady;return new Promise((resolve,reject)=>{const tx=database.transaction(store,access);const request=operation(tx.objectStore(store));tx.oncomplete=()=>resolve(request?.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}
+async function queueOperation(select){
+ await databaseReady;
+ return new Promise((resolve,reject)=>{
+  const tx=database.transaction('queue','readwrite'),store=tx.objectStore('queue'),read=store.getAll();
+  let selected,problem;
+  read.onsuccess=()=>{
+   try{selected=select(read.result);if(selected.item)store.put(selected.item);}
+   catch(error){problem=error;tx.abort();}
+  };
+  tx.oncomplete=()=>resolve(selected);
+  tx.onabort=()=>reject(problem||tx.error||new Error('无法保存待同步操作。'));
+ });
+}
 const snapshotKey=()=>`${actor?.scopeHash||"no-session"}:${$('filter-site').value}:${$('filter-species').value}${batchAfter||batchBefore?':'+JSON.stringify([batchAfter,batchBefore]):''}`;
 const status=text=>{$('status').textContent=text;};
 const qualityCheck=createQualityCheck({fetchReport:(scope,signal)=>api('/v1/data-quality?'+new URLSearchParams({siteId:scope.siteId,speciesId:scope.speciesId}),{signal,cache:'no-store'}),onState:renderQuality});
@@ -273,19 +286,37 @@ async function enqueueOperation(path,body,file=null,batchId=null){
  const inputForm={'/v1/collection-orders':'collection-form','/v1/environment-readings':'environment-form','/v1/catches':'catch-form','/v1/batches':'batch-form'}[path],inputTicket=collectionInputs.ticket(inputForm);if(inputForm)assertCollectionInputs();
  collectionWriting++;try{const operation=currentCollection();const related=operation&&!file&&['/v1/environment-readings','/v1/catches','/v1/batches'].includes(path);if(related)guardCollection(operation,actor,path,body,registeredDevices,sourceEvents);
  if(!validQueueActor(actor))throw new Error('请先连接有效会话');
- const all=await transact('queue',s=>s.getAll()),queue=scopedItems(all,actor);
- if(related&&operation.records.length+queue.filter(item=>item.collectionId===operation.id).length>=COLLECTION_LIMITS.records)throw new Error('作业记录容量不足，原队列保留。');
- if(queue.length>=100||all.length>=1000)throw new Error('离线队列已满，请先同步或导出待处理记录。');
- if(all.reduce((sum,item)=>sum+(item.file?.size||0),0)+(file?.size||0)>32*1024*1024)throw new Error('本地文件队列达到32MiB上限。');
- const requestId=body?.requestId||(path==='/v1/collection-orders'?body.id:crypto.randomUUID());
- const dependencies=[...new Set([path==='/v1/collection-orders'?'collection:'+body.id:body?.batchId||$('batch-list').value||(related&&operation.serverPersisted?'collection:'+operation.id:path),...Object.keys(body?.parents||{}),...(body?.outputs||[]).map(o=>o.batchId),...(related?['collection:'+operation.id]:[])])];
- lastQueueOrder=Math.max(Date.now(),lastQueueOrder+1,...all.map(i=>(i.createdAt||0)+1));
- await transact('queue',s=>s.put({requestId,path,body,file,collectionId:related?operation.id:null,collectionServer:Boolean(related&&operation.serverPersisted),batchId:batchId||$('batch-list').value,dependencies,createdAt:lastQueueOrder,tenant:actor.tenant,subject:actor.subject,scopeHash:actor.scopeHash,attempt:0,next:0,blocked:false}));
+ const identity=actor,collectionId=related?operation.id:null,selectedBatchId=$('batch-list').value;
+ const {requestId,duplicate}=await queueOperation(all=>{
+  if(!validQueueActor(actor)||actor.scopeHash!==identity.scopeHash||actor.tenant!==identity.tenant||actor.subject!==identity.subject)throw Error('会话已变化，请重新核对再保存。');
+  const queue=scopedItems(all,identity);
+  if(path==='/v1/batches'){
+   const pending=queue.find(item=>item.path===path&&item.body?.batchId===body.batchId);
+   if(pending){
+    if((pending.collectionId??null)!==collectionId||['speciesId','massGrams','areaCode'].some(key=>pending.body[key]!==body[key]))
+     throw Error('此批次编号的待同步记录不一致。请在同步队列核对原记录，当前输入仍保留。');
+    return {requestId:pending.requestId,duplicate:true};
+   }
+  }
+  if(related&&operation.records.length+queue.filter(item=>item.collectionId===operation.id).length>=COLLECTION_LIMITS.records)throw new Error('作业记录容量不足，原队列保留。');
+  if(queue.length>=100||all.length>=1000)throw new Error('离线队列已满，请先同步或导出待处理记录。');
+  if(all.reduce((sum,item)=>sum+(item.file?.size||0),0)+(file?.size||0)>32*1024*1024)throw new Error('本地文件队列达到32MiB上限。');
+  const requestId=body?.requestId||(path==='/v1/collection-orders'?body.id:crypto.randomUUID());
+  const dependencies=[...new Set([path==='/v1/collection-orders'?'collection:'+body.id:body?.batchId||selectedBatchId||(related&&operation.serverPersisted?'collection:'+operation.id:path),...Object.keys(body?.parents||{}),...(body?.outputs||[]).map(o=>o.batchId),...(related?['collection:'+operation.id]:[])])];
+  lastQueueOrder=Math.max(Date.now(),lastQueueOrder+1,...all.map(i=>(i.createdAt||0)+1));
+  return {requestId,duplicate:false,item:{requestId,path,body,file,collectionId,collectionServer:Boolean(related&&operation.serverPersisted),
+    batchId:path==='/v1/batches'?body.batchId:batchId||selectedBatchId,dependencies,createdAt:lastQueueOrder,
+    tenant:identity.tenant,subject:identity.subject,scopeHash:identity.scopeHash,attempt:0,next:0,blocked:false}};
+ });
  if(inputForm){collectionInputs.saved(inputForm,inputTicket);renderCollectionInputGuard();}
- await syncQueue();await refresh();const waiting=await transact('queue',store=>store.get(requestId));return operationReplies.get(requestId)||{queued:true,received:Boolean(waiting?.deliveryResult)};
+ await syncQueue();await refresh();const waiting=await transact('queue',store=>store.get(requestId));return operationReplies.get(requestId)||{queued:true,received:Boolean(waiting?.deliveryResult),duplicate};
  }finally{collectionWriting--;renderCollection();}
 }
-submit('batch-form',()=>enqueueOperation('/v1/batches',{requestId:crypto.randomUUID(),batchId:$('batch-id').value,speciesId:$('species').value,massGrams:Number($('mass').value),areaCode:$('area').value}));
+submit('batch-form',async()=>{
+ const result=await enqueueOperation('/v1/batches',{requestId:crypto.randomUUID(),batchId:$('batch-id').value,speciesId:$('species').value,massGrams:Number($('mass').value),areaCode:$('area').value});
+ if(result.queued)return result.duplicate?'已沿用本机原请求。请查看同步队列。':result.received?'批次已收件，工单关联待重试。':'批次已保存到本机，请查看同步队列。';
+ return '批次已保存到服务端。';
+});
 async function traceSelected(id=$('batch-list').value,page='all'){
  if(!id)throw new Error('请先选择批次');
  const request=++traceRequest,previous=currentTrace,context=snapshotKey();traceContext=null;renderBatchDisposition();
