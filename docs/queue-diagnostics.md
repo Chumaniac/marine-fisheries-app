@@ -1,7 +1,5 @@
 # 本机同步队列诊断
 
-日期：2026-10-18。范围：本地队列源码与合成验证；不包含现场、生产或模型效果验收。
-
 连接有效会话，展开“待同步操作与冲突处理”，点击“导出同步诊断”可下载 `marine-queue-diagnostics.json`。读取当前 IndexedDB 快照后再次核对账户，期间切换或租期失效则停止导出。导出使用只读事务，不删除、发送、重试或重建原请求。
 
 ## 内容与证据
@@ -24,4 +22,4 @@
 
 21 项 Node 网络/队列/工作流测试、55 项 Python 测试及事件契约的 4 个正例和 9 个反例通过。Python 输出包含 219 条已有依赖弃用告警，未为此升级依赖。真实独立 Chrome 连接临时回环合成服务，验证实际诊断下载、另一租户记录排除、敏感字段未出现，并回放原有分页、人工重试与手机布局。专用服务已停止。
 
-方向参考本轮热榜中 [Cloudflare audit skill](https://github.com/cloudflare/security-audit-skill) 的结构化证据区分，以及 [Paperclip](https://github.com/paperclipai/paperclip) 的人工处置边界。只采用方法并独立实现，没有引入上游代码、服务或新依赖，也没有发起额外安全扫描。
+方法参考 [Cloudflare audit skill](https://github.com/cloudflare/security-audit-skill) 的结构化证据区分，以及 [Paperclip](https://github.com/paperclipai/paperclip) 的人工处置边界。只采用方法并独立实现，没有引入上游代码、服务或新依赖，也没有发起额外安全扫描。
