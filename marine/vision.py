@@ -62,14 +62,15 @@ def uncertainty_diversity(probabilities, embeddings, budget=100, seed=42):
     candidates = np.argsort(-entropy)[: min(len(p), budget * 5)].tolist()
     selected = [candidates.pop(0)]
     deterministic = max(1, round(budget * 0.8))
-    distances = 1 - e @ e[selected[0]]
+    distances = None
     while candidates and len(selected) < deterministic:
+        latest = 1 - e @ e[selected[-1]]
+        distances = latest if distances is None else np.minimum(distances, latest, out=distances)
         choice = max(candidates, key=lambda i: distances[i])
         selected.append(choice)
         candidates.remove(choice)
-        distances = np.minimum(distances, 1 - e @ e[choice])
-    remaining = np.array(sorted(set(range(len(p))) - set(selected)))
     if budget > len(selected):
+        remaining = np.array(sorted(set(range(len(p))) - set(selected)))
         selected.extend(
             np.random.default_rng(seed)
             .choice(remaining, budget - len(selected), replace=False)

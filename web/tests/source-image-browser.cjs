@@ -10,7 +10,7 @@ const {chromium,expect}=require(process.env.PLAYWRIGHT_MODULE||'@playwright/test
    sourceReads++;const after=Number(new URL(route.request().url()).searchParams.get('before')||0);
    return route.fulfill({json:{events:(after?['image-c']:removed?['image-a']:['image-a','image-b']).map(event),hasMore:!after,nextCursor:after?0:10}});
   });
-  await page.goto(process.env.QUALITY_URL);await page.locator('#connect').click();
+  await page.goto(process.env.QUALITY_URL);await page.locator('#connect').click();await page.locator('[data-workspace-link=collection]').click();
   await expect(page.locator('#source-image-list option[value="image-b"]')).toHaveCount(1);
   await page.locator('#source-image-list').selectOption('image-b');
   await page.locator('#load-data').click();await expect(page.locator('#load-data')).not.toHaveAttribute('aria-busy','true');

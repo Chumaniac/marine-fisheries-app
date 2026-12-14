@@ -5,7 +5,7 @@ const {chromium,expect}=require(process.env.PLAYWRIGHT_MODULE||'@playwright/test
  try{
   const context=await browser.newContext({viewport:{width:1365,height:900}}),page=await context.newPage();
   const base=process.env.QUALITY_URL||'http://127.0.0.1:14997';
-  await page.goto(base);await page.locator('#connect').click();
+  await page.goto(base);await page.locator('#connect').click();await page.locator('[data-workspace-link=collection]').click();
   await expect(page.locator('#device-prerequisite')).toContainText('先保存观测站点');
   await expect(page.locator('#device-form button')).toBeDisabled();
   await expect(page.locator('#environment-form button')).toBeDisabled();
@@ -40,7 +40,7 @@ const {chromium,expect}=require(process.env.PLAYWRIGHT_MODULE||'@playwright/test
   await expect(page.locator('#environment-form .form-feedback')).not.toContainText('已保存或');
   await expect(page.locator('#pending')).toHaveText('1');
   if(process.env.DATA_ENTRY_SCREENSHOT)await page.locator('#environment-form').screenshot({path:process.env.DATA_ENTRY_SCREENSHOT});
-  await context.setOffline(false);await page.locator('#connect').click();
+  await context.setOffline(false);await page.locator('#connect').click();await page.locator('[data-workspace-link=collection]').click();
   // Reconnection retains the existing retry deadline; the normal cycle runs after 15s.
   await expect(page.locator('#pending')).toHaveText('0',{timeout:25000});
   const sources=await (await page.request.get(base+'/v1/source-events?siteId=craft-site-b')).json();

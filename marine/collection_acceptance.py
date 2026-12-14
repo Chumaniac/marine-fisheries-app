@@ -10,7 +10,7 @@ from fastapi import Depends, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import Field, StrictInt, field_validator
 
-from marine.collection_orders import Change, Record, MAX_RECORDS, MAX_SOURCES
+from marine.collection_models import Change, Record, MAX_RECORDS, MAX_SOURCES
 from marine.data_quality import inspect_event
 from marine.storage import QUALITY_RECORD_BYTES, canonical, digest
 

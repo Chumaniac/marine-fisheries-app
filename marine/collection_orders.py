@@ -6,45 +6,17 @@ from datetime import datetime
 from uuid import NAMESPACE_URL, uuid5
 
 from fastapi import Depends, HTTPException, Query
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
+
+from marine.collection_acceptance import register_acceptance
+from marine.collection_models import (
+    MAX_RECORDS, MAX_SOURCES, Change, NewOrder, Record, SourceRef as SourceRef, Sources, Strict as Strict,
+)
 
 from marine.storage import canonical, digest
 
-MAX_SOURCES = 100
-MAX_RECORDS = 128
 MAX_REQUESTS = 256
 MAX_HANDOFFS = 20
-
-
-class Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-
-
-class NewOrder(Strict):
-    id: str = Field(pattern=r"^[A-Za-z0-9_-]{8,128}$")
-    siteId: str = Field(min_length=1, max_length=128)
-    deviceId: str = Field(min_length=1, max_length=128)
-    startAt: float
-    endAt: float
-
-
-class Change(Strict):
-    requestId: str = Field(pattern=r"^[A-Za-z0-9_-]{8,128}$")
-    expectedRevision: int = Field(ge=1)
-
-
-class SourceRef(Strict):
-    eventId: str = Field(min_length=1, max_length=128)
-    revision: str = Field(pattern=r"^[a-f0-9]{64}$")
-
-
-class Sources(Change):
-    sources: list[SourceRef] = Field(min_length=1, max_length=MAX_SOURCES)
-
-
-class Record(Change):
-    path: str = Field(min_length=1, max_length=512)
-    recordId: str = Field(min_length=1, max_length=128)
 
 
 class ReuseRecord(Change):
@@ -664,7 +636,6 @@ def register_collections(app, store, identity, operator, external_identity, vali
 
         return mutate(order_id, body, claims, "cancel:" + handoff_id, update)
 
-    from marine.collection_acceptance import register_acceptance
 
     register_acceptance(app, store, identity, operator, validator, read_order=read_order,
         accessible=accessible, device_ok=device_ok, source_ref=source_ref, record_ref=record_ref, contents=contents)

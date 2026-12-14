@@ -142,6 +142,16 @@
       .inspect input,.range-row input{min-height:48px}
       th,td{padding:8px;font-size:12px}
     }
+    @media(max-width:560px){
+      .toolbar .controls{width:100%}
+      .controls select{flex:1;min-width:0}
+      .controls[role=group]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+      .controls[role=group] .control-label{grid-column:1/-1}
+      .trace-actions{display:grid;grid-template-columns:2fr 1fr}
+      #export-trend{width:100%;justify-content:center}
+      .range-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px}
+      .range-row input{grid-area:2/1/3/3;width:100%;margin:0}
+    }
     @media(max-width:440px){
       main{padding:24px 16px 40px}
       header{padding:16px}
@@ -331,7 +341,30 @@
   const states={online:{label:'正常：',text:'显示最新数据。',freshness:'在线',detail:'数据时间：2026-10-09 10:00'},weak:{label:'弱网：',text:'只保留概要和趋势。',freshness:'弱网',detail:'数据时间：2026-10-09 10:00'},offline:{label:'离线：',text:'显示最后一次保存的数据，预测已失效。',freshness:'离线',detail:'最后保存：2026-10-09 10:00'}};
   document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{mode=button.dataset.mode;document.querySelectorAll('[data-mode]').forEach(other=>other.setAttribute('aria-pressed',String(other===button)));const state=states[mode];byId('network-status').className=`status ${mode}`;byId('network-status').replaceChildren();const strong=document.createElement('strong');strong.textContent=state.label;byId('network-status').append(strong,document.createTextNode(state.text));byId('freshness').textContent=state.freshness;byId('freshness-detail').textContent=state.detail;renderTrace();}));
   const samples=[{id:'样本 01',p:.96},{id:'样本 02',p:.87},{id:'样本 03',p:.76},{id:'样本 04',p:.62},{id:'样本 05',p:.54}];
-  function renderSamples(){const threshold=Number(byId('threshold').value)/100;byId('threshold-value').textContent=threshold.toFixed(2);byId('samples').replaceChildren(...samples.map(sample=>{const row=document.createElement('div');row.className='sample';const text=document.createElement('span');text.textContent=`${sample.id} · ${sample.p.toFixed(2)}`;const tag=document.createElement('span');tag.className=`pill ${sample.p<threshold?'review':''}`;tag.textContent=sample.p<threshold?'人工复核':'保留自动结果';row.append(text,tag);return row;}));byId('review-count').textContent=`${samples.filter(sample=>sample.p<threshold).length} / 5 个样本待复核`;}
+  const sampleTags=samples.map(sample=>{
+    const row=document.createElement('div');
+    row.className='sample';
+    const text=document.createElement('span');
+    text.textContent=`${sample.id} · ${sample.p.toFixed(2)}`;
+    const tag=document.createElement('span');
+    row.append(text,tag);
+    byId('samples').append(row);
+    return tag;
+  });
+  function renderSamples(){
+    const threshold=Number(byId('threshold').value)/100;
+    byId('threshold-value').textContent=threshold.toFixed(2);
+    let count=0;
+    samples.forEach(({p},index)=>{
+      const review=p<threshold,tag=sampleTags[index];
+      if(review)count++;
+      const label=review?'人工复核':'保留自动结果';
+      if(tag.textContent===label)return;
+      tag.className=review?'pill review':'pill';
+      tag.textContent=label;
+    });
+    byId('review-count').textContent=`${count} / ${samples.length} 个样本待复核`;
+  }
   byId('threshold').addEventListener('input',renderSamples);
   const traceTexts=['已保存到本机，还没有上传。','加密副本已上传，还没有提交到联盟链。','已提交到联盟链，正在等待确认。','联盟链已确认，溯源记录已更新。'];
   function renderTrace(){document.querySelectorAll('.trace-list li').forEach((li,index)=>li.classList.toggle('done',index<=traceStep));byId('trace-result').textContent=mode==='offline'&&traceStep<3?'离线时暂停上传和提交，恢复网络后可以继续。':traceTexts[traceStep];byId('advance').disabled=mode==='offline'||traceStep===3;byId('advance').textContent=traceStep===3?'已完成':'下一步';}

@@ -3,6 +3,8 @@
 import os
 import json
 import tempfile
+import uuid
+from pathlib import Path
 import uvicorn
 
 
@@ -36,6 +38,18 @@ def main():
     with tempfile.TemporaryDirectory(prefix="marine-quality-") as temp:
         app = create_app(temp)
         seed_source_images(app)
+        examples = json.loads((Path(__file__).resolve().parents[1] / "contracts/examples.json").read_text())
+        inputs = []
+        for index in range(3):
+            row = examples[1 if index == 2 else 0].copy()
+            row.update(eventId=str(uuid.uuid4()), tenantId="demo", siteId="quality-site")
+            row["data"] = row["data"].copy()
+            if index == 2:
+                row["data"]["temperatureC"] = None
+            else:
+                row["data"]["speciesId"] = "saithe" if index == 0 else "salmonid"
+            inputs.append(row)
+        app.state.store.accept("demo", inputs)
         batch = {
             "batchId": "synthetic-pages",
             "speciesId": "saithe",

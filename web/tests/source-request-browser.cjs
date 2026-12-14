@@ -13,9 +13,9 @@ const {chromium,expect}=require(process.env.PLAYWRIGHT_MODULE||'@playwright/test
     return route.fulfill({json:sources(site==='new-site'?'image-b':null)});
    });
    try{
-    await page.goto(process.env.QUALITY_URL);await page.locator('#connect').click();await expect(page.locator('#connect')).not.toHaveAttribute('aria-busy','true');
+    await page.goto(process.env.QUALITY_URL);await page.locator('#connect').click();await page.locator('[data-workspace-link=collection]').click();await expect(page.locator('#connect')).not.toHaveAttribute('aria-busy','true');
     await page.locator('#filter-site').fill('old-site');await page.locator('#load-data').click();await initial;
-    if(kind.startsWith('logout')){await page.locator('#logout').click();await page.locator('#filter-site').fill('new-site');await page.locator('#connect').click();}
+    if(kind.startsWith('logout')){await page.locator('#logout').click();await page.locator('#filter-site').fill('new-site');await page.locator('#connect').click();await page.locator('[data-workspace-link=collection]').click();}
     else{await page.locator('#filter-site').fill('new-site');await page.locator('#refresh').click();}
     await expect(page.locator('#source-image-list option[value="image-b"]')).toHaveCount(1);release();await expect(page.locator('#load-data')).not.toHaveAttribute('aria-busy','true');
     await expect(page.locator('#filter-site')).toHaveValue('new-site');await expect(page.locator('#source-image-list option[value="image-b"]')).toHaveCount(1);

@@ -219,19 +219,23 @@ function renderQueue(){
  $('queue-summary').textContent=`当前账户共 ${overview.counts.all} 条 · 需处理 ${overview.counts.manual} · 等待 ${overview.counts.waiting} · 准备 ${overview.counts.ready}`;
  const visible=overview.rows.filter(row=>!filter||row.state===filter);
  $('queue-list').replaceChildren(...visible.map(row=>{const option=document.createElement('option');option.value=row.requestId;option.textContent=`${labels[row.state]} · ${row.label} · 已尝试 ${row.attemptsKnown?row.attempts:'未知'}/${row.maximumAttempts}`;return option;}));
- if(visible.some(row=>row.requestId===previous))$('queue-list').value=previous;
- const selected=visible.find(row=>row.requestId===$('queue-list').value);
- $('queue-detail').textContent=selected?`${selected.label} · ${labels[selected.state]}
-已尝试 ${selected.attemptsKnown?selected.attempts:'未知'}/${selected.maximumAttempts} 次
-${selected.hint}`:overview.counts.all?'当前分类没有记录，可选择“全部”。':'没有待同步操作。';
+ const selected=visible.find(row=>row.requestId===previous)??visible[0];
+ if(selected)$('queue-list').value=selected.requestId;
+ showQueueDetail(selected,overview.counts.all?'当前分类没有记录，可选择“全部”。':'没有待同步操作。',selected && labels[selected.state]);
  for(const id of ['queue-retry','queue-rebase','queue-remove']){$(id).dataset.stateDisabled=String(!selected);$(id).disabled=!selected;}
  renderBatchDisposition();renderCollection();
  const exportButton=$('queue-diagnostics');exportButton.dataset.stateDisabled=String(!validQueueActor(actor));exportButton.disabled=!validQueueActor(actor)||exportButton.hasAttribute('aria-busy');
 }
 $('queue-filter').addEventListener('change',renderQueue);
-$('queue-list').addEventListener('change',()=>{const overview=queueOverview(pendingProjection,actor),selected=overview.rows.find(row=>row.requestId===$('queue-list').value);$('queue-detail').textContent=selected?`${selected.label}
+function showQueueDetail(selected,empty,stateLabel){
+ $('queue-detail').textContent=selected?`${selected.label}${stateLabel?' · '+stateLabel:''}
 已尝试 ${selected.attemptsKnown?selected.attempts:'未知'}/${selected.maximumAttempts} 次
-${selected.hint}`:'请选择一条记录。';});
+${selected.hint}`:empty;
+}
+$('queue-list').addEventListener('change',()=>{
+ const id=$('queue-list').value;
+ showQueueDetail(queueOverview(pendingProjection,actor).rows.find(row=>row.requestId===id),'请选择一条记录。');
+});
 async function syncQueue(){if(syncing||!validQueueActor(actor))return;syncing=true;const current=actor;try{const queue=scopedItems(await transact('queue',s=>s.getAll()),current);await deliverPending(queue,{send:async(body,item)=>{if(item.file&&(!(item.file instanceof Blob)||item.file.size>256*1024)){const error=new Error('文件队列大小不合法');error.status=413;throw error;}let payload=JSON.stringify(body);if(item.file){payload=new FormData();payload.append('file',item.file);}const sendBusiness=async()=>{if(item.collectionServer){const latest=serverCollection(await api('/v1/collection-orders/'+encodeURIComponent(item.collectionId)),current);guardCollection({...latest,records:latest.records.filter(row=>row.requestId!==item.requestId)},current,item.path,body,registeredDevices,sourceEvents);}return api(item.path||'/v1/batches',{method:item.method||'POST',body:payload,scopeHash:current.scopeHash});};const result=item.collectionId||item.path==='/v1/collection-orders'?await deliverKnownOnce(item,{send:sendBusiness,persist:queued=>transact('queue',s=>s.put(queued)),link:received=>receiveCollection(item,received)}):await sendBusiness();operationReplies.set(item.requestId,result);if(operationReplies.size>100)operationReplies.delete(operationReplies.keys().next().value);if(item.path==='/v1/collection-orders')status('工单已保存到服务器。');else $('trace-result').textContent=describeResult(result);if(result.evidenceId){const batchId=item.batchId||decodeURIComponent((item.path||'').match(/^\/v1\/batches\/([^/]+)/)?.[1]||'');evidenceSelection={batchId,evidenceId:result.evidenceId};currentEvidence=$('batch-list').value===batchId?result.evidenceId:undefined;await transact('identity',s=>s.put(evidenceSelection,'evidence:'+current.scopeHash));}},remove:id=>transact('queue',s=>s.delete(id)),save:item=>transact('queue',s=>s.put(item))});if(actor?.scopeHash!==current.scopeHash)return;const remaining=scopedItems(await transact('queue',s=>s.getAll()),actor);pendingProjection=remaining;$('pending').textContent=String(remaining.length);renderQueue();if(remaining.some(x=>x.blocked))status('当前账户存在需处理的同步冲突，记录已保留。');}finally{syncing=false;renderCollection();}}
 async function cycle(){
  const identity=actor;if(disposed||!identity)return;
