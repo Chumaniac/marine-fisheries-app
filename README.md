@@ -4,13 +4,15 @@
 
 [![Build](https://github.com/Chumaniac/marine-fisheries-app/actions/workflows/user-edition.yml/badge.svg?branch=main)](https://github.com/Chumaniac/marine-fisheries-app/actions/workflows/user-edition.yml) [![License](https://img.shields.io/badge/license-MIT-555)](LICENSE)
 
-给渔业采集、加工和数据复核人员用的本机工作台：登记采集工单和观测记录，核对数据质量，追踪每个批次的证据和处置状态。数据保存在你自己的电脑上，断网时可以继续录入，联网后再同步。
+给渔船采集员和岸上复核人员用。出海时登记鱼种和渔获量，回到岸上找出漏填、单位不对或识别分数偏低的记录，再按批次追踪加工、冷链和交付进度。
 
-**[在浏览器里试用 →](https://chumaniac.github.io/marine-fisheries-app/)** · [下载 Mac 版（Apple 芯片）](https://github.com/Chumaniac/marine-fisheries-app/releases/tag/user-2026.11.19)
+**[用示例数据走一遍](https://chumaniac.github.io/marine-fisheries-app/)** · [下载 Mac 版（Apple 芯片）](https://github.com/Chumaniac/marine-fisheries-app/releases/tag/user-2026.11.19)
 
-试用页使用预置的示例数据，不连接设备、识别模型或外部服务。页面跟随系统的浅色或深色外观，也可以用右上角的按钮切换；按 1、2、3 在三个工作区之间切换。在「样本复核」拖动滑块设置最低识别分数，勾选「只看待复核」，可下载与屏幕一致的 CSV 交接清单。
+- **看渔获变化**　选一个鱼种，查看每小时的渔获量和下一小时的预测范围。
+- **交接待查样本**　打开「样本复核」，调整最低识别分数，勾选「只看待复核」，下载清单交给同事。按 1、2、3 可在三个页面间切换。
+- **用自己的记录**　网页版只用模拟数据，不连接设备。安装后可以断网录入、联网同步。要识别鱼种图片，还需装入自己的识别模型。
 
-[![澜知海洋的观测趋势、网络状态与批次证据界面](docs/preview/online.png)](https://chumaniac.github.io/marine-fisheries-app/)
+[![澜知海洋的观测趋势、网络状态与批次进度](docs/preview/online.png)](https://chumaniac.github.io/marine-fisheries-app/)
 
 ## 可以做什么
 
