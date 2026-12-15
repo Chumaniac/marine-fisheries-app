@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#161c1f" media="(prefers-color-scheme: dark)">
-  <meta name="description" content="澜知海洋试用页：查看观测趋势，找出需要人工复核的样本，跟踪批次证据的处理进度。">
+  <meta name="description" content="澜知海洋试用页：选择鱼种看渔情变化，或打开样本清单，找出需要人工检查的记录。">
   <title>澜知海洋 · 试用页</title>
   <script>try{const saved=localStorage.getItem('marine.showcase.theme');if(saved==='dark'||saved==='light')document.documentElement.dataset.theme=saved;}catch{}</script>
   <style>
@@ -193,6 +193,19 @@
     }
     @media print{.toolbar,.trace-actions,.theme-toggle{display:none}.panel,.metric{break-inside:avoid}main{max-width:none}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+    .metric .label {font-size:14px;font-weight:550;color:var(--ink)}
+    .metric .value {margin:12px 0 8px}
+    .metric .unit {color:var(--muted);font-size:13px}
+    .metric:nth-child(2) {background:var(--ok-bg);border-color:var(--ok-line)}
+    .panel-head .caption {margin-top:6px;line-height:1.7;font-size:13px}
+    #network-status:not(.weak):not(.offline) {display:none}
+    #threshold-value {min-width:4ch;text-align:right}
+    #review .range-row {background:var(--paper);border-radius:12px;padding:8px 16px}
+    @media(max-width:600px){
+      .metric .label,.metric .unit {font-size:12px}
+      #review .range-row {gap:8px;padding:8px}
+      .range-row input {min-width:0}
+    }
   </style>
 </head>
 <body>
@@ -207,37 +220,37 @@
 </header>
 <main id="main">
   <section class="hero">
-    <div><h1>海上观测记录</h1><p class="intro">查看观测趋势，找出需要人工复核的样本，跟踪批次证据的处理进度。</p></div>
-    <p class="trial-note">示例数据 · 仅在本页处理</p>
+    <div><h1>海上观测记录</h1><p class="intro">选择鱼种看渔情变化，或打开样本清单，找出需要人工检查的记录。</p></div>
+    <p class="trial-note">模拟数据 · 不连接设备</p>
   </section>
   <p id="page-error" class="status weak" role="alert" hidden>页面出错了，刷新后再试。</p>
   <div class="toolbar">
-    <div class="controls" id="species-control"><label class="control-label" for="species">观测对象</label><select id="species"><option value="0">示例鱼种 A</option><option value="1">示例鱼种 B</option><option value="2">示例鱼种 C</option></select></div>
-    <div class="controls" role="group" aria-label="网络状态"><span class="control-label">网络状态</span><button type="button" data-mode="online" aria-pressed="true">正常</button><button type="button" data-mode="weak" aria-pressed="false">弱网</button><button type="button" data-mode="offline" aria-pressed="false">离线</button></div>
+    <div class="controls" id="species-control"><label class="control-label" for="species">选择鱼种</label><select id="species"><option value="0">示例鱼种 A</option><option value="1">示例鱼种 B</option><option value="2">示例鱼种 C</option></select></div>
+    <div class="controls" role="group" aria-label="模拟网络"><span class="control-label">模拟网络</span><button type="button" data-mode="online" aria-pressed="true">正常</button><button type="button" data-mode="weak" aria-pressed="false">弱网</button><button type="button" data-mode="offline" aria-pressed="false">离线</button></div>
   </div>
   <div id="network-status" class="status" role="status"><strong>正常：</strong>显示最新数据。</div>
-  <nav class="view-navigation" aria-label="观测工作区"><a href="#overview" aria-current="page" aria-keyshortcuts="1" title="快捷键 1">观测总览</a><a href="#review" aria-keyshortcuts="2" title="快捷键 2">样本复核</a><a href="#trace" aria-keyshortcuts="3" title="快捷键 3">批次证据</a></nav>
+  <nav class="view-navigation" aria-label="观测工作区"><a href="#overview" aria-current="page" aria-keyshortcuts="1" title="快捷键 1">观测总览</a><a href="#review" aria-keyshortcuts="2" title="快捷键 2">样本复核</a><a href="#trace" aria-keyshortcuts="3" title="快捷键 3">批次进度</a></nav>
   <div id="overview" data-showcase="overview">
     <p id="observation-summary" class="observation-summary" role="status"></p>
     <section class="metrics" aria-label="观测概况">
-      <div class="metric"><div class="label"><span class="dot"></span>观测轨迹</div><div class="value" id="observations">128 <span class="unit">条 / 30 分钟</span></div><div class="caption">观测到的鱼群轨迹数，不等于渔获量</div></div>
-      <div class="metric"><div class="label">未来 60 分钟 CPUE</div><div class="value" id="point">12.4 <span class="unit">kg / 标准作业小时</span></div><div class="caption" id="interval">预测范围 8.1–17.8</div></div>
-      <div class="metric"><div class="label">观测条件</div><div class="value">8.0 <span class="unit">NTU</span></div><div class="caption">浊度 · 20.5°C · 32.1 PSU</div></div>
+      <div class="metric"><div class="label"><span class="dot"></span>鱼群轨迹</div><div class="value" id="observations">128 <span class="unit">条 / 30 分钟</span></div><div class="caption">轨迹数量不代表捕获数量</div></div>
+      <div class="metric"><div class="label">1 小时后的渔获预测</div><div class="value" id="point">12.4 <span class="unit">公斤 / 标准作业小时</span></div><div class="caption" id="interval">预测范围 8.1–17.8</div></div>
+      <div class="metric"><div class="label">水的浑浊程度</div><div class="value">8.0 <span class="unit">NTU</span></div><div class="caption">水温 20.5°C · 盐度 32.1 PSU</div></div>
       <div class="metric"><div class="label">数据状态</div><div class="value" id="freshness">在线</div><div class="caption" id="freshness-detail">数据时间：2026-10-09 10:00</div></div>
     </section>
     <div class="grid">
       <section class="panel">
-        <div class="panel-head"><div><h2>渔情趋势与不确定性</h2><div class="caption">CPUE · kg / 标准化作业小时</div></div></div>
-        <div class="chart-wrap"><svg id="trend" viewBox="0 0 680 300" role="img" aria-label="CPUE 历史与预测曲线" aria-describedby="observation-summary"></svg></div>
+        <div class="panel-head"><div><h2>每小时能捕多少鱼？</h2><div class="caption">按相同作业条件折算的每小时渔获量（公斤），也称 CPUE。</div></div></div>
+        <div class="chart-wrap"><svg id="trend" viewBox="0 0 680 300" role="img" aria-label="每小时渔获量的历史与预测曲线" aria-describedby="observation-summary"></svg></div>
         <div class="legend"><span><i class="swatch"></i>历史</span><span><i class="swatch pred"></i>预测</span><span><i class="swatch band"></i>预测范围</span></div>
-        <div class="inspect"><label for="inspect">查看时间点</label><input id="inspect" type="range" min="0" max="10" step="1" value="6"><output id="inspect-readout" for="inspect" role="status"></output></div>
+        <div class="inspect"><label for="inspect">拖动查看各时刻</label><input id="inspect" type="range" min="0" max="10" step="1" value="6"><output id="inspect-readout" for="inspect" role="status"></output></div>
         <div class="panel-body">
-          <button type="button" id="export-trend"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>下载当前鱼种 CSV</button>
+          <button type="button" id="export-trend"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>下载渔情表（CSV）</button>
           <details><summary>查看趋势数据表</summary><div class="table-scroll"><table><caption class="sr-only">曲线对应的数值</caption><thead><tr><th>相对时间</th><th>CPUE</th><th>类型</th><th>范围下限</th><th>范围上限</th></tr></thead><tbody id="chart-data"></tbody></table></div></details>
         </div>
       </section>
       <section class="panel">
-        <div class="panel-head"><div><h2>海区观测分布</h2><div class="caption">示意网格，不对应真实坐标</div></div></div>
+        <div class="panel-head"><div><h2>哪些海区记录的轨迹多？</h2><div class="caption">点选海区查看轨迹数和占比。位置仅作示意。</div></div></div>
         <div class="map"><svg viewBox="0 0 460 285" role="group" aria-label="海区网格 A 到 F 的观测分布">
           <title>示意网格。点击海区，或聚焦后按回车选择</title>
           <defs><pattern id="mapGrid" width="30" height="30" patternUnits="userSpaceOnUse"><path class="m-grid" d="M30 0H0V30"/></pattern></defs>
@@ -265,20 +278,20 @@
     <section id="review" data-showcase="review" class="panel" hidden>
       <div class="panel-head">
         <h2 tabindex="-1">样本复核清单</h2>
-        <button type="button" id="export-review"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>导出当前清单 CSV</button>
+        <button type="button" id="export-review"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>下载清单（CSV）</button>
       </div>
       <div class="panel-body">
-        <p class="caption">置信度低于阈值时转人工复核。清单会随筛选更新，下载内容与当前列表一致。</p>
-        <div class="range-row"><label for="threshold">置信阈值</label><input id="threshold" type="range" min="50" max="95" value="80" step="5"><output id="threshold-value" for="threshold">0.80</output></div>
+        <p class="caption">分数越高，系统对识别结果越有把握。拖动滑块，低于所选分数的样本会标记为“人工复核”。下载只包含当前显示的样本。</p>
+        <div class="range-row"><label for="threshold">最低分数</label><input id="threshold" type="range" min="50" max="95" value="80" step="5"><output id="threshold-value" for="threshold">80%</output></div>
         <div class="queue-controls">
           <label><input type="checkbox" id="pending-only" aria-controls="samples">只看待复核</label>
           <span class="caption" id="review-count" role="status"></span>
         </div>
         <div id="samples"></div>
-        <p id="empty" hidden>当前阈值下没有待复核样本。取消筛选可查看全部记录。</p>
+        <p id="empty" hidden>目前没有需要人工检查的样本。取消“只看待复核”可查看全部记录。</p>
       </div>
     </section>
-    <section id="trace" data-showcase="trace" class="panel" hidden><div class="panel-head"><h2 tabindex="-1">批次证据状态</h2></div><div class="panel-body"><p class="caption">示例批次 001</p><ol class="trace-list"><li class="done">保存到本机</li><li>上传加密副本</li><li>提交到联盟链</li><li>更新溯源记录</li></ol><div class="trace-result" id="trace-result" role="status">已保存到本机，还没有上传。</div><div class="trace-actions"><button type="button" id="advance">下一步</button><button type="button" id="reset">重置</button></div></div></section>
+    <section id="trace" data-showcase="trace" class="panel" hidden><div class="panel-head"><h2 tabindex="-1">这批记录保存到哪一步了？</h2></div><div class="panel-body"><p class="caption">示例批次 001 · 点击下方按钮逐步演示。不会上传文件，也不会提交真实记录。</p><ol class="trace-list"><li class="done">保存到本机</li><li>上传加密副本</li><li>提交给协作方</li><li>更新来源记录</li></ol><div class="trace-result" id="trace-result" role="status">已保存到本机，还没有上传。</div><div class="trace-actions"><button type="button" id="advance">下一步</button><button type="button" id="reset">重新演示</button></div></div></section>
   </div>
   <footer class="foot">澜知海洋 · MIT 许可</footer>
 </main>
@@ -350,11 +363,11 @@
     ]);
   };
   function drawChart(index) {
-    const item=series[index];byId('observation-summary').textContent=byId('species').selectedOptions[0].textContent+' · 最近 90 分钟 / 未来 60 分钟 · 7 个历史点、4 个预测点';
+    const item=series[index];byId('observation-summary').textContent=byId('species').selectedOptions[0].textContent+' · 过去 90 分钟的观测与未来 1 小时的预测';
     const {plot,rows,cells}=views[index]??=buildView(item);
     byId('trend').replaceChildren(plot);
     byId('chart-data').replaceChildren(...cells);
-    byId('point').innerHTML=`${item.point} <span class="unit">kg / 标准作业小时</span>`;
+    byId('point').innerHTML=`${item.point} <span class="unit">公斤 / 标准作业小时</span>`;
     byId('interval').textContent=`预测范围 ${item.lower}–${item.upper}`;
     byId('observations').innerHTML=`${item.count} <span class="unit">条 / 30 分钟</span>`;
     currentRows=rows;renderInspect();renderArea();
@@ -362,7 +375,7 @@
   function renderInspect() {
     const index=Number(byId('inspect').value), row=currentRows[index];if(!row)return;
     const [minute,value,kind,low,high]=row, when=minute===0?'现在':(minute>0?'+':'−')+Math.abs(minute)+' min';
-    byId('inspect-readout').textContent=`${when} · ${kind} · CPUE ${value}`+(low===''?'':` · 范围 ${low}–${high}`);
+    byId('inspect-readout').textContent=`${when} · ${kind} · 每小时 ${value} 公斤`+(low===''?'':` · 范围 ${low}–${high}`);
     byId('trend-cursor').setAttribute('x1',x(index));byId('trend-cursor').setAttribute('x2',x(index));
     byId('trend-marker').setAttribute('cx',x(index));byId('trend-marker').setAttribute('cy',y(value));
   }
@@ -401,11 +414,11 @@
     const row=document.createElement('div');
     row.className='sample';
     const text=document.createElement('span');
-    text.textContent=`${sample.id} · ${sample.p.toFixed(2)}`;
+    text.textContent=`${sample.id} · ${Math.round(sample.p*100)}%`;
     const tag=document.createElement('span');
     const meter=document.createElement('progress');
     meter.value=sample.p;
-    meter.setAttribute('aria-label',sample.id+' 置信度');
+    meter.setAttribute('aria-label',sample.id+' 识别分数');
     row.append(text,meter,tag);
     byId('samples').append(row);
     return {row,tag};
@@ -420,7 +433,9 @@
     const threshold=Number(byId('threshold').value)/100;
     const list=reviewList(samples,threshold,byId('pending-only').checked);
     const visible=list.filter(item=>item.visible);
-    byId('threshold-value').textContent=threshold.toFixed(2);
+    const score=byId('threshold').value+'%';
+    byId('threshold-value').textContent=score;
+    byId('threshold').setAttribute('aria-valuetext',score);
     list.forEach(({pending,label,visible},index)=>{
       const {tag,row}=sampleRows[index];
       row.hidden=!visible;
@@ -440,8 +455,8 @@
   }
   byId('threshold').addEventListener('input',renderSamples);
   byId('pending-only').addEventListener('change',renderSamples);
-  const traceTexts=['已保存到本机，还没有上传。','加密副本已上传，还没有提交到联盟链。','已提交到联盟链，正在等待确认。','联盟链已确认，溯源记录已更新。'];
-  function renderTrace(){document.querySelectorAll('.trace-list li').forEach((li,index)=>li.classList.toggle('done',index<=traceStep));byId('trace-result').textContent=mode==='offline'&&traceStep<3?'离线时暂停上传和提交，恢复网络后可以继续。':traceTexts[traceStep];byId('advance').disabled=mode==='offline'||traceStep===3;byId('advance').textContent=traceStep===3?'已完成':'下一步';}
+  const traceTexts=['已保存到本机，还没有上传。','加密副本已上传，还没有提交给协作方。','已提交给协作方，正在等待确认。','协作方已确认，这批记录的来源已更新。'];
+  function renderTrace(){document.querySelectorAll('.trace-list li').forEach((li,index)=>li.classList.toggle('done',index<=traceStep));byId('trace-result').textContent=mode==='offline'&&traceStep<3?'离线时暂停上传和提交，恢复网络后可以继续。':traceTexts[traceStep];byId('advance').disabled=mode==='offline'||traceStep===3;byId('advance').textContent=['模拟上传副本','模拟提交记录','模拟确认','已完成'][traceStep];}
   byId('advance').addEventListener('click',()=>{traceStep=Math.min(3,traceStep+1);renderTrace();});byId('reset').addEventListener('click',()=>{traceStep=0;renderTrace();});
   const workspaces=['overview','review','trace'];
   function showWorkspace(focus=false){
