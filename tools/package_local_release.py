@@ -29,7 +29,8 @@ FILES = {
     "web/index.html",
     "web/style.css",
     "web/app.js",
-    "web/app.js.LEGAL.txt",
+    "web/charts.js",
+    "web/charts.js.LEGAL.txt",
     "web/sw.js",
 }
 DIRECTORIES = ("marine/", "contracts/", "web/fonts/")
@@ -112,6 +113,7 @@ def main():
         "marine/api.py",
         "contracts/events.schema.json",
         "web/app.js",
+        "web/charts.js",
         "Start Marine.command",
         "Prepare Marine.command",
         "tools/runtime_environment.py",

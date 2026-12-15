@@ -51,6 +51,8 @@ def test_distribution_allowlist_and_immutable_output(tmp_path):
     ]:
         assert not module.allowed(path)
     assert module.allowed("web/app.js")
+    assert module.allowed("web/charts.js")
+    assert module.allowed("web/charts.js.LEGAL.txt")
     first = module.assemble({"web/index.html": b"synthetic"}, "0.3.0", "a" * 40, tmp_path)
     original = first.read_bytes()
     with pytest.raises(FileExistsError):

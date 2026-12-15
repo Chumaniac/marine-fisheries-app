@@ -1,6 +1,11 @@
 'use strict';
-const CACHE='marine-shell-v34';
-const ASSETS=['/','/index.html','/style.css?v=32','/app.js?v=34','/fonts/inter-latin-variable.woff2'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
+const CACHE='marine-shell-v35';
+const ASSETS=['/','/index.html','/style.css?v=33','/app.js?v=35','/charts.js?v=35','/fonts/inter-latin-variable.woff2'];
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('marine-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',event=>{const url=new URL(event.request.url);if(event.request.method!=='GET'||url.origin!==self.location.origin||url.pathname.startsWith('/v1/'))return;if(ASSETS.includes(url.pathname+url.search))event.respondWith(fetch(event.request).then(response=>{if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(event.request,copy)));}return response;}).catch(()=>caches.match(event.request)));});
+// Serve one complete version of the static shell. Session and API requests always bypass it.
+self.addEventListener('fetch',event=>{
+ const {request}=event,url=new URL(request.url);
+ if(request.method!=='GET'||url.origin!==self.location.origin||!ASSETS.includes(url.pathname+url.search))return;
+ event.respondWith(caches.match(request,{cacheName:CACHE}).then(hit=>hit||fetch(request)));
+});

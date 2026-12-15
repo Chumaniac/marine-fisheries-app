@@ -40,6 +40,8 @@ uv pip sync --python .venv/bin/python requirements.local.lock
 .venv/bin/python tools/start_app.py --no-open
 ```
 
+首次联网打开工作台并完成静态资源缓存后，断网也能查看已保存的观测图表。切换账号会清空当前视图。图表组件加载失败时，仍可展开数据表核对原始记录。
+
 终端会给出本机访问地址。检查环境是否就绪：
 
 ```sh

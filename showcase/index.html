@@ -316,8 +316,9 @@
   const left=53, right=639, upper=28, lower=241;
   const x=i=>left+(right-left)*i/10, y=v=>lower-v/24*(lower-upper);
   let currentRows=[];
-  function drawChart(index) {
-    const item=series[index];byId('observation-summary').textContent=byId('species').selectedOptions[0].textContent+' · 最近 90 分钟 / 未来 60 分钟 · 7 个历史点、4 个预测点';
+  // At most one SVG group and one table body per bundled example.
+  const views=[];
+  function buildView(item) {
     const path=(values,offset)=>values.map((v,i)=>`${i?'L':'M'}${x(i+offset).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
     const low=item.forecast.map(v=>Math.max(0,v-(item.point-item.lower))), high=item.forecast.map(v=>v+(item.upper-item.point));
     let markup='<title>CPUE 历史与预测范围</title>';
@@ -330,27 +331,32 @@
     item.forecast.slice(1).forEach((v,i)=>{markup+=`<circle class="c-forecast-point" cx="${x(i+7)}" cy="${y(v)}" r="3.5"/>`;});
     [[0,'−90 min'],[3,'−45 min'],[6,'现在'],[8,'+30 min'],[10,'+60 min']].forEach(([i,label])=>{markup+=`<text x="${x(i)}" y="270" text-anchor="middle">${label}</text>`;});
     markup+=`<line id="trend-cursor" class="c-cursor" y1="${upper}" y2="${lower}"/><circle id="trend-marker" class="c-marker" r="6"/>`;
-    byId('trend').innerHTML=markup;
+    const plot=document.createElementNS('http://www.w3.org/2000/svg','g');
+    plot.innerHTML=markup;
+    const rows=item.history.map((v,i)=>[(i-6)*15,v,'历史','','']);
+    item.forecast.slice(1).forEach((v,i)=>rows.push([(i+1)*15,v,'预测',low[i+1].toFixed(1),high[i+1].toFixed(1)]));
+    const cells=rows.map(([minute,...values])=>{
+      const row=document.createElement('tr');
+      for(const v of [minute+' min',...values])row.insertCell().textContent=v===''?'—':v;
+      return row;
+    });
+    return {plot,rows,cells};
+  }
+  byId('export-trend').onclick=()=>{
+    const select=byId('species'), name=select.selectedOptions[0].textContent;
+    downloadCSV('cpue-example-'+(Number(select.value)+1)+'.csv',[
+      '鱼种,相对分钟,CPUE(kg/标准化作业小时),类型,范围下限,范围上限',
+      ...currentRows.map(row=>[name,...row].join(','))
+    ]);
+  };
+  function drawChart(index) {
+    const item=series[index];byId('observation-summary').textContent=byId('species').selectedOptions[0].textContent+' · 最近 90 分钟 / 未来 60 分钟 · 7 个历史点、4 个预测点';
+    const {plot,rows,cells}=views[index]??=buildView(item);
+    byId('trend').replaceChildren(plot);
+    byId('chart-data').replaceChildren(...cells);
     byId('point').innerHTML=`${item.point} <span class="unit">kg / 标准作业小时</span>`;
     byId('interval').textContent=`预测范围 ${item.lower}–${item.upper}`;
     byId('observations').innerHTML=`${item.count} <span class="unit">条 / 30 分钟</span>`;
-    const rows=item.history.map((v,i)=>[(i-6)*15,v,'历史','','']);
-    item.forecast.slice(1).forEach((v,i)=>rows.push([(i+1)*15,v,'预测',low[i+1].toFixed(1),high[i+1].toFixed(1)]));
-    byId('chart-data').replaceChildren(...rows.map(row=>{
-      const tr=document.createElement('tr');
-      row.forEach((value,column)=>{
-        const td=document.createElement('td');
-        td.textContent=column===0 ? value+' min' : value==='' ? '—' : value;
-        tr.append(td);
-      });
-      return tr;
-    }));
-    byId('export-trend').onclick=()=>{
-      const species=byId('species').selectedOptions[0].textContent;
-      const headings='鱼种,相对分钟,CPUE(kg/标准化作业小时),类型,范围下限,范围上限';
-      const lines=rows.map(row=>[species,...row].join(','));
-      downloadCSV('cpue-example-'+(index+1)+'.csv',[headings,...lines]);
-    };
     currentRows=rows;renderInspect();renderArea();
   }
   function renderInspect() {
