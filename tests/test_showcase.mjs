@@ -60,6 +60,13 @@ for (const item of series) {
   for (const share of Object.values(shares)) assert.ok(share > 0 && share <= 1);
 }
 
+// A score equal to the threshold stays automatic. The export uses exactly the visible rows.
+const reviewList = Function('return ' + script.match(/function reviewList[\s\S]*?\n  }/)[0])();
+const values = [{id:'a',p:.8},{id:'b',p:.79}];
+assert.deepEqual(reviewList(values,.8,true).filter(x=>x.visible).map(x=>x.id), ['b']);
+assert.ok(reviewList(values,.5,true).every(x=>!x.visible));
+assert.ok(reviewList(values,.8,false).every(x=>x.visible));
+
 // The page stays self-contained: no remote script, style, font or image.
 assert.deepEqual(html.match(/(?:src|href)="https?:[^"]*"/g), null, 'remote resource');
 console.log('showcase checks passed');
