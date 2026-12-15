@@ -23,7 +23,7 @@ let operationsView=null;
 function ensureOperationsView(){return operationsView??=createOperationsView({root:$('operations-workload'),getScope:()=>actor});}
 function ensureLineageView(){return lineageView??=createLineageView({root:$('lineage-view'),request:api,getScope:()=>actor?.scopeHash||'',selectedBatch:()=>$('batch-list').value,stateNames,orgNames});}
 let dataRequest=0,classificationRequest=0,traceRequest=0,outboxCursor=0,sourceCursor=0,traceContext=null,traceCursors={};
-let batchAfter='',batchBefore='',batchPageBusy=false,batchPageCached=false,dashboardRequest=0;
+let batchAfter='',batchBefore='',batchPageBusy=false,batchPageCached=false,dashboardController=null;
 let sourceExportBinding=null;
 let dataEntryLoaded=false,dataEntryRefreshFailed=false,registeredSites=[],registeredDevices=[],collectionState={schema:1,items:[],activeId:null},collectionWriting=0;
 let collectionEpoch=0,collectionPage=[],collectionCursor='',collectionHasMore=false,legacyCollectionState=null,collectionMembersAvailable=false;
@@ -100,7 +100,7 @@ function renderBatchDisposition(){
  const list=$('batch-disposition-items');list.replaceChildren(...summary.items.map(item=>{const row=document.createElement('li'),link=document.createElement('a'),detail=document.createElement('p');link.href='#'+item.target;link.textContent=item.title;detail.textContent=item.detail;row.append(link,detail);return row;}));
 }
 
-function clearVisible(resetForms=false){operationsView?.clear();lineageView?.clear(true);inputReviewEpoch++;inputReviewBusy=false;lockCollectionInputs(false);collectionInputs.clear();qualityCheck.reset();dataRequest++;classificationRequest++;collectionEpoch++;collectionPage=[];legacyCollectionState=null;collectionMembersAvailable=false;collectionState={schema:1,items:[],activeId:null};registeredDevices=[];registeredSites=[];renderLegacyCollections();$('collection-members').replaceChildren();renderCollection();batchAfter='';batchBefore='';batchPageBusy=false;batchPageCached=false;dashboardRequest++;traceContext=null;traceCursors={};traceRequest++;outboxCursor=0;$('outbox-list').replaceChildren();updateOutboxActions();for(const feedback of document.querySelectorAll('.form-feedback')){feedback.hidden=true;feedback.textContent='';}if(resetForms)for(const id of ['collection-form','batch-form','review-form','classify-form','evidence-form','transition-form','transfer-form','accept-form','transform-form','cold-form','site-form','device-form','environment-form','catch-form','data-import-form','resolve-cold-form'])$(id).reset();lastOverview=null;renderOverviewScope(null);charts?.clear();renderOverviewEmpty();for(const id of ['rows','heat-rows','geo-rows'])$(id).replaceChildren();$('count').textContent='—';$('prediction').textContent='未连接';$('age').textContent='—';$('pending').textContent='需登录';$('batch-list').replaceChildren();$('transform-parents').replaceChildren();$('classification').textContent='选择单鱼图片后开始识别';$('trace-result').textContent='选择批次后查询记录';$('review-list').replaceChildren();$('review-image').hidden=true;$('review-image').removeAttribute('src');currentEvidence=undefined;evidenceSelection=null;lastClassification=null;currentTrace=null;serverDashboard=null;pendingProjection=[];$('queue-filter').value='';renderQueue();visibleBatches=[];sourceEvents=[];sourceExportBinding=null;transferRecords=[];$('evidence-list').replaceChildren();$('queue-list').replaceChildren();$('monitor-result').textContent='尚未查询';$('incident-list').replaceChildren();$('ledger-job-list').replaceChildren();$('incident-note').value='';$('operations-state').textContent='尚未检查';for(const id of ['device-site','reading-device','catch-sources','cold-sources','cold-forecast','cold-issue-list','transfer-list','source-image-list'])$(id).replaceChildren();$('forecast-detail').textContent='尚未查询';$('transfer-state').textContent='暂无交接信息';$('data-result').textContent='尚未录入';dataEntryLoaded=false;dataEntryRefreshFailed=false;for(const id of ['device-site','reading-device'])delete $(id).dataset.requestedSelection;renderDataEntryGuidance();resetCatchSourceFilters();renderSourceImageDownload();renderBatchPage();}
+function clearVisible(resetForms=false){dashboardController?.abort();dashboardController=null;operationsView?.clear();lineageView?.clear(true);inputReviewEpoch++;inputReviewBusy=false;lockCollectionInputs(false);collectionInputs.clear();qualityCheck.reset();dataRequest++;classificationRequest++;collectionEpoch++;collectionPage=[];legacyCollectionState=null;collectionMembersAvailable=false;collectionState={schema:1,items:[],activeId:null};registeredDevices=[];registeredSites=[];renderLegacyCollections();$('collection-members').replaceChildren();renderCollection();batchAfter='';batchBefore='';batchPageBusy=false;batchPageCached=false;traceContext=null;traceCursors={};traceRequest++;outboxCursor=0;$('outbox-list').replaceChildren();updateOutboxActions();for(const feedback of document.querySelectorAll('.form-feedback')){feedback.hidden=true;feedback.textContent='';}if(resetForms)for(const id of ['collection-form','batch-form','review-form','classify-form','evidence-form','transition-form','transfer-form','accept-form','transform-form','cold-form','site-form','device-form','environment-form','catch-form','data-import-form','resolve-cold-form'])$(id).reset();lastOverview=null;renderOverviewScope(null);charts?.clear();renderOverviewEmpty();for(const id of ['rows','heat-rows','geo-rows'])$(id).replaceChildren();$('count').textContent='—';$('prediction').textContent='未连接';$('age').textContent='—';$('pending').textContent='需登录';$('batch-list').replaceChildren();$('transform-parents').replaceChildren();$('classification').textContent='选择单鱼图片后开始识别';$('trace-result').textContent='选择批次后查询记录';$('review-list').replaceChildren();$('review-image').hidden=true;$('review-image').removeAttribute('src');currentEvidence=undefined;evidenceSelection=null;lastClassification=null;currentTrace=null;serverDashboard=null;pendingProjection=[];$('queue-filter').value='';renderQueue();visibleBatches=[];sourceEvents=[];sourceExportBinding=null;transferRecords=[];$('evidence-list').replaceChildren();$('queue-list').replaceChildren();$('monitor-result').textContent='尚未查询';$('incident-list').replaceChildren();$('ledger-job-list').replaceChildren();$('incident-note').value='';$('operations-state').textContent='尚未检查';for(const id of ['device-site','reading-device','catch-sources','cold-sources','cold-forecast','cold-issue-list','transfer-list','source-image-list'])$(id).replaceChildren();$('forecast-detail').textContent='尚未查询';$('transfer-state').textContent='暂无交接信息';$('data-result').textContent='尚未录入';dataEntryLoaded=false;dataEntryRefreshFailed=false;for(const id of ['device-site','reading-device'])delete $(id).dataset.requestedSelection;renderDataEntryGuidance();resetCatchSourceFilters();renderSourceImageDownload();renderBatchPage();}
 async function dropActor(){const previousScope=actor?.scopeHash;actor=null;clearTimeout(timer);clearVisible(true);await transact('identity',s=>s.delete('current'));const keys=await transact('snapshots',s=>s.getAllKeys());for(const key of keys.filter(k=>k.startsWith(previousScope+':')))await transact('snapshots',s=>s.delete(key));}
 async function acceptActor(value){if(!validQueueActor(value))throw new Error('无效会话身份');if(actor&&actor.scopeHash!==value.scopeHash){clearVisible(true);$('filter-site').value=value.mode==='local'?'synthetic-area-A':'';$('filter-species').value='saithe';}actor=value;await loadCollection();$('organization').value=value.organization||'Org1MSP';$('organization').disabled=value.mode!=='local';$('organization').closest('label').hidden=value.mode!=='local';$('connect').textContent=value.mode==='local'?'连接本地会话':'机构账号登录';evidenceSelection=await transact('identity',s=>s.get('evidence:'+actor.scopeHash));if(typeof evidenceSelection!=='object')evidenceSelection=null;currentEvidence=undefined;await transact('identity',s=>s.put(value,'current'));}
 async function api(path,options={}){
@@ -185,9 +185,34 @@ function showMissingDashboard(){
 }
 async function refresh({preserveOnError=false}={}){
  if(!validQueueActor(actor)){clearVisible();status('请连接有效会话。');return false;}
- const scope=actor.scopeHash,key=snapshotKey(),request=++dashboardRequest;
- try{const data=await api('/v1/dashboard?'+new URLSearchParams({siteId:$('filter-site').value,speciesId:$('filter-species').value,batchAfter,batchBefore}));if(request!==dashboardRequest||actor?.scopeHash!==scope||snapshotKey()!==key)return false;if(data.tenant!==actor.tenant)throw new Error('服务端租户不匹配');draw(data);await databaseReady;await saveSnapshot(database,key,data);return true;}
- catch(error){if(request!==dashboardRequest||actor?.scopeHash!==scope||snapshotKey()!==key)return false;traceContext=null;renderBatchDisposition();if([401,403].includes(error.status)){await dropActor();status('会话已失效，请重新连接。');return false;}if(preserveOnError){status('批次列表未更新，当前页和选择已保留，请恢复连接后重试。');return false;}const snapshot=await transact('snapshots',s=>s.get(key));if(usableSnapshot(snapshot))draw(snapshot.data,true);else{showMissingDashboard();status(`当前观测无有效缓存，工单与待同步记录仍保留：${error.message}`);}return false;}
+ dashboardController?.abort();
+ const controller=dashboardController=new AbortController();
+ const scope=actor.scopeHash,key=snapshotKey();
+ const current=()=>!controller.signal.aborted&&actor?.scopeHash===scope&&snapshotKey()===key;
+ try{
+  const params=new URLSearchParams({siteId:$('filter-site').value,speciesId:$('filter-species').value,batchAfter,batchBefore});
+  const data=await api('/v1/dashboard?'+params,{signal:controller.signal});
+  if(!current())return false;
+  if(data.tenant!==actor.tenant)throw new Error('服务端租户不匹配');
+  draw(data);
+  await databaseReady;
+  if(!current())return false;
+  await saveSnapshot(database,key,data);
+  return current();
+ }catch(error){
+  if(!current())return false;
+  traceContext=null;
+  renderBatchDisposition();
+  if([401,403].includes(error.status)){await dropActor();status('会话已失效，请重新连接。');return false;}
+  if(preserveOnError){status('批次列表未更新，当前页和选择已保留，请恢复连接后重试。');return false;}
+  const snapshot=await transact('snapshots',s=>s.get(key));
+  if(!current())return false;
+  if(usableSnapshot(snapshot))draw(snapshot.data,true);
+  else{showMissingDashboard();status(`当前观测无有效缓存，工单与待同步记录仍保留：${error.message}`);}
+  return false;
+ }finally{
+  if(dashboardController===controller)dashboardController=null;
+ }
 }
 
 function validBatchCursor(value){return typeof value==='string'&&value.length>0&&value.length<=128?value:null;}

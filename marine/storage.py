@@ -47,6 +47,10 @@ class Store:
             CREATE TABLE IF NOT EXISTS receipts(tenant TEXT,id TEXT,hash TEXT,payload TEXT NOT NULL,PRIMARY KEY(tenant,id));
             CREATE TABLE IF NOT EXISTS evidence(tenant TEXT,id TEXT,batch TEXT,manifest TEXT NOT NULL,status TEXT NOT NULL,receipt TEXT,PRIMARY KEY(tenant,id));
             CREATE TABLE IF NOT EXISTS reviews(tenant TEXT,id TEXT,payload TEXT NOT NULL,PRIMARY KEY(tenant,id));
+            CREATE INDEX IF NOT EXISTS windows_scope_start ON windows(
+                tenant, json_extract(payload,'$.siteId'), json_extract(payload,'$.speciesId'),
+                json_extract(payload,'$.windowStart') DESC, id DESC
+            ) WHERE json_valid(payload);
             CREATE INDEX IF NOT EXISTS events_time ON events(tenant,created);
             CREATE INDEX IF NOT EXISTS evidence_batch ON evidence(tenant,batch);
             """)

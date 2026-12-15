@@ -518,3 +518,39 @@ def test_blank_operator_retry_note_is_rejected_without_mutating_request(client):
     with client.app.state.store.connect() as db:
         row = db.execute("SELECT * FROM outbox WHERE id='blank-note'").fetchone()
         assert row["status"] == "action_required" and row["payload"] == "original payload"
+
+
+def test_dashboard_keeps_tie_order_and_total_across_heatmap_limit(client):
+    with client.app.state.store.connect() as db:
+        db.executemany(
+            "INSERT INTO windows VALUES(?,?,?,?)",
+            (
+                (
+                    "demo",
+                    f"{i:04}",
+                    json.dumps(
+                        dict(
+                            siteId="target",
+                            speciesId="saithe",
+                            windowStart=1000,
+                            observationCount=i,
+                        )
+                    ),
+                    i,
+                )
+                for i in range(1005)
+            ),
+        )
+    data = client.get("/v1/dashboard", params={"siteId": "target"}).json()
+    assert data["streamWindows"] == 1005
+    assert data["coverage"]["displayedStreamWindows"] == 1000
+    assert [w["count"] for w in data["heatmap"]] == list(range(484, 4, -1))
+
+
+def test_bad_legacy_window_does_not_block_opening_database(client):
+    store = client.app.state.store
+    with store.connect() as db:
+        db.execute("DROP INDEX windows_scope_start")
+        db.execute("INSERT INTO windows VALUES(?,?,?,?)", ("demo", "broken", "{", 1))
+    type(store)(store.path)
+    assert client.get("/v1/dashboard").json()["streamWindows"] == 0

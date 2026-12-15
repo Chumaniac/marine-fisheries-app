@@ -481,27 +481,28 @@ def create_app(data_dir=None, mode=None):
         env = metrics["environment"]
         if env and env["sensorQuality"] != "valid":
             env = None
-        with store.connect() as db:
-            windows = [
-                json.loads(row["payload"])
-                for row in db.execute(
-                    "SELECT payload FROM windows WHERE tenant=? "
-                    "AND json_extract(payload,'$.siteId')=? "
-                    "AND json_extract(payload,'$.speciesId')=? ORDER BY json_extract(payload,'$.windowStart') DESC,id DESC LIMIT 1000",
-                    (claims["tenant"], siteId, speciesId),
-                )
-            ]
         stream_configured = bool(os.getenv("KAFKA_BOOTSTRAP"))
         model = store.model(claims["tenant"], siteId, speciesId)
         prediction = app.state.forecasts.latest(claims["tenant"], siteId, speciesId)
         counts = Counter(metrics["series"])
         latest = metrics["latest"]
         with store.connect() as db:
-            window_scope = "tenant=? AND json_extract(payload,'$.siteId')=? AND json_extract(payload,'$.speciesId')=?"
+            window_scope = "tenant=? AND json_valid(payload) AND json_extract(payload,'$.siteId')=? AND json_extract(payload,'$.speciesId')=?"
             args = (claims["tenant"], siteId, speciesId)
+            # Keep totals, heatmap and optional stream buckets on one WAL snapshot.
+            db.execute("BEGIN")
             window_total = db.execute(
                 "SELECT count(*) FROM windows WHERE " + window_scope, args
             ).fetchone()[0]
+            # Preserve the original tie order within the newest 1,000 windows.
+            windows = db.execute(
+                "SELECT * FROM (SELECT id, json_extract(payload,'$.windowStart') AS start, "
+                "json_extract(payload,'$.observationCount') AS observations FROM windows WHERE "
+                + window_scope
+                + " ORDER BY start DESC, id DESC LIMIT 1000) "
+                "ORDER BY start DESC, id ASC LIMIT 480",
+                args,
+            ).fetchall()
             if stream_configured:
                 counts = Counter(
                     dict(
@@ -591,19 +592,19 @@ def create_app(data_dir=None, mode=None):
             "coverage": {
                 "eventCounters": "complete",
                 "trendBucketLimit": 600,
-                "displayedStreamWindows": len(windows),
+                "displayedStreamWindows": min(window_total, 1000),
                 "totalStreamWindows": window_total,
                 "siteCountsComplete": metrics["siteCountsComplete"],
             },
             "heatmap": [
                 {
-                    "siteId": w["siteId"],
+                    "siteId": siteId,
                     "minute": datetime.fromtimestamp(
-                        w["windowStart"] / 1000, timezone.utc
+                        w["start"] / 1000, timezone.utc
                     ).isoformat()[:16],
-                    "count": w["observationCount"],
+                    "count": w["observations"],
                 }
-                for w in sorted(windows, key=lambda w: w["windowStart"])[-480:]
+                for w in reversed(windows)
             ],
             "siteLocations": [
                 {
