@@ -228,7 +228,7 @@
     <div class="grid">
       <section class="panel">
         <div class="panel-head"><div><h2>渔情趋势与不确定性</h2><div class="caption">CPUE · kg / 标准化作业小时</div></div></div>
-        <div class="chart-wrap"><svg id="trend" viewBox="0 0 680 300" role="img" aria-label="CPUE 历史与预测曲线"></svg></div>
+        <div class="chart-wrap"><svg id="trend" viewBox="0 0 680 300" role="img" aria-label="CPUE 历史与预测曲线" aria-describedby="observation-summary"></svg></div>
         <div class="legend"><span><i class="swatch"></i>历史</span><span><i class="swatch pred"></i>预测</span><span><i class="swatch band"></i>预测范围</span></div>
         <div class="inspect"><label for="inspect">查看时间点</label><input id="inspect" type="range" min="0" max="10" step="1" value="6"><output id="inspect-readout" for="inspect" role="status"></output></div>
         <div class="panel-body">
@@ -321,7 +321,7 @@
   function buildView(item) {
     const path=(values,offset)=>values.map((v,i)=>`${i?'L':'M'}${x(i+offset).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
     const low=item.forecast.map(v=>Math.max(0,v-(item.point-item.lower))), high=item.forecast.map(v=>v+(item.upper-item.point));
-    let markup='<title>CPUE 历史与预测范围</title>';
+    let markup='';
     [0,6,12,18,24].forEach(v=>{markup+=`<line class="c-grid" x1="${left}" y1="${y(v)}" x2="${right}" y2="${y(v)}"/><text x="38" y="${y(v)+4}" text-anchor="end">${v}</text>`;});
     markup+=`<rect class="c-zone" x="${x(6)}" y="${upper}" width="${right-x(6)}" height="${lower-upper}"/>`;
     markup+=`<path class="c-band" d="${path(high,6)} ${low.map((v,i)=>`L${x(i+6)},${y(v)}`).reverse().join(' ')} Z"/>`;

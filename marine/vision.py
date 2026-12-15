@@ -1,6 +1,5 @@
 """Deterministic, versioned OpenCV preprocessing shared by training and inference."""
 
-import cv2
 import numpy as np
 
 VERSION = "opencv-light-v1"
@@ -13,6 +12,8 @@ def enhance(image: np.ndarray, mode: str = "clahe", size: int = 224) -> np.ndarr
         raise ValueError("Invalid output size")
     if mode not in {"original", "clahe", "dehaze"}:
         raise ValueError("Unknown enhancement mode")
+    import cv2
+
     image = image.astype(np.uint8, copy=False)
     if mode == "dehaze":
         # Conservative dark-channel candidate; deliberately bounded to avoid extreme amplification.

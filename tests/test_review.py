@@ -55,3 +55,13 @@ def test_review_dedup_blind_queue_and_explicit_label(tmp_path):
     with app.state.store.connect() as db:
         record = json.loads(db.execute("SELECT payload FROM reviews").fetchone()[0])
         assert record["label"] == "saithe" and len(record["history"]) == 1
+
+
+def test_registering_reviews_does_not_load_image_decoder():
+    import subprocess
+    import sys
+
+    subprocess.run(
+        [sys.executable, "-c", "import marine.review, sys; assert 'cv2' not in sys.modules"],
+        check=True,
+    )
