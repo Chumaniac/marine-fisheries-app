@@ -60,7 +60,7 @@
     #overview,#review,#trace{scroll-margin-top:72px}
     .observation-summary{margin:0 0 16px;font-size:12px;color:var(--muted)}
 
-    .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+    .metrics{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:24px}
     .metric,.panel{border:1px solid var(--line);border-radius:16px;background:var(--surface)}
     .metric{padding:16px 24px}
     .metric .value{margin:8px 0;font-size:28px;font-weight:600;line-height:1.2;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -92,7 +92,6 @@
     .swatch.band{height:8px;background:var(--chart-band)}
     .inspect{display:grid;grid-template-columns:auto minmax(120px,1fr);align-items:center;gap:8px 16px;padding:0 24px 16px;font-size:12px;color:var(--muted)}
     .inspect input{width:100%;min-height:32px;accent-color:var(--accent)}
-    .inspect output{grid-column:1/-1;min-height:24px;color:var(--ink);font-variant-numeric:tabular-nums}
 
     .map{background:var(--map-bg)}
     .map text{font-size:11px;fill:var(--muted)}
@@ -131,7 +130,7 @@
 
     @media(max-width:850px){
       .grid{grid-template-columns:1fr}
-      .metrics{grid-template-columns:repeat(2,1fr);gap:8px}
+      .metrics{grid-template-columns:repeat(2,1fr)}
       .metric{padding:16px}
       .metric .value{font-size:24px}
       .view-navigation{position:sticky;top:0;z-index:4;gap:0;justify-content:space-around;background:var(--paper)}
@@ -182,7 +181,9 @@
       .metric .unit{margin:8px 0}
     }
     @media(max-width:650px){
-      .hero{grid-template-columns:1fr;gap:8px;margin-bottom:16px}
+      .hero{grid-template-columns:1fr auto;align-items:start;gap:8px;margin-bottom:12px}
+      .hero .trial-note{margin-top:8px}
+      .hero .intro{max-width:100%}
       .trial-note{padding:0;background:none}
       .view-navigation a{font-size:13px}
       .controls[role=group] .control-label{margin:0 0 8px}
@@ -196,7 +197,25 @@
     .metric .label {font-size:14px;font-weight:550;color:var(--ink)}
     .metric .value {margin:12px 0 8px}
     .metric .unit {color:var(--muted);font-size:13px}
-    .metric:nth-child(2) {background:var(--ok-bg);border-color:var(--ok-line)}
+    .metric:nth-child(2) .value {color:var(--accent)}
+    .view-navigation {margin-bottom:16px}
+    .view-navigation a[aria-current] {color:var(--accent);border-bottom-width:3px}
+    .metrics {overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--line);gap:1px}
+    .metrics .metric {border:none;border-radius:0;min-width:0}
+    .metric .value .unit {display:inline-block;margin:0 0 0 3px;color:var(--muted);font-size:13px}
+    .metric .value {font-size:clamp(24px,2.3vw,32px);letter-spacing:-.02em}
+    .metric .caption {font-variant-numeric:tabular-nums}
+    #overview .panel-head {align-items:start;flex-wrap:wrap;gap:8px}
+    #inspect-readout {font-variant-numeric:tabular-nums;font-size:14px;color:var(--accent);font-weight:600;max-width:100%}
+    #inspect-readout[data-forecast] {color:var(--warn-ink)}
+    .time-controls {display:flex;align-items:center;gap:8px;min-width:0}
+    .time-controls button {justify-content:center;width:40px;padding:0;flex-shrink:0}
+    @media(min-width:851px){
+      .toolbar {padding-bottom:8px}
+      .metrics .metric {padding:20px}
+      .hero {margin-bottom:12px}
+      .panel {border-radius:12px}
+    }
     .panel-head .caption {margin-top:6px;line-height:1.7;font-size:13px}
     #network-status:not(.weak):not(.offline) {display:none}
     #threshold-value {min-width:4ch;text-align:right}
@@ -220,37 +239,37 @@
 </header>
 <main id="main">
   <section class="hero">
-    <div><h1>海上观测记录</h1><p class="intro">按鱼种查看每小时的渔获量，在“样本复核”中筛选并下载待查清单。</p></div>
-    <p class="trial-note">模拟数据 · 不连接设备</p>
+    <div><h1>海上观测记录</h1><p class="intro">查看渔获趋势，筛选并下载待复核样本。</p></div>
+    <p class="trial-note">模拟数据</p>
   </section>
   <p id="page-error" class="status weak" role="alert" hidden>页面出错了，刷新后再试。</p>
+  <nav class="view-navigation" aria-label="观测工作区"><a href="#overview" aria-current="page" aria-keyshortcuts="1" title="快捷键 1">观测总览</a><a href="#review" aria-keyshortcuts="2" title="快捷键 2">样本复核</a><a href="#trace" aria-keyshortcuts="3" title="快捷键 3">批次进度</a></nav>
   <div class="toolbar">
     <div class="controls" id="species-control"><label class="control-label" for="species">选择鱼种</label><select id="species"><option value="0">示例鱼种 A</option><option value="1">示例鱼种 B</option><option value="2">示例鱼种 C</option></select></div>
     <div class="controls" role="group" aria-label="模拟网络"><span class="control-label">模拟网络</span><button type="button" data-mode="online" aria-pressed="true">正常</button><button type="button" data-mode="weak" aria-pressed="false">弱网</button><button type="button" data-mode="offline" aria-pressed="false">离线</button></div>
   </div>
   <div id="network-status" class="status" role="status"><strong>正常：</strong>显示最新数据。</div>
-  <nav class="view-navigation" aria-label="观测工作区"><a href="#overview" aria-current="page" aria-keyshortcuts="1" title="快捷键 1">观测总览</a><a href="#review" aria-keyshortcuts="2" title="快捷键 2">样本复核</a><a href="#trace" aria-keyshortcuts="3" title="快捷键 3">批次进度</a></nav>
   <div id="overview" data-showcase="overview">
     <p id="observation-summary" class="observation-summary" role="status"></p>
     <section class="metrics" aria-label="观测概况">
-      <div class="metric"><div class="label"><span class="dot"></span>鱼群轨迹</div><div class="value" id="observations">128 <span class="unit">条 / 30 分钟</span></div><div class="caption">轨迹数量不代表捕获数量</div></div>
-      <div class="metric"><div class="label">1 小时后的渔获预测</div><div class="value" id="point">12.4 <span class="unit">公斤 / 标准作业小时</span></div><div class="caption" id="interval">预测范围 8.1–17.8</div></div>
-      <div class="metric"><div class="label">水的浑浊程度</div><div class="value">8.0 <span class="unit">NTU</span></div><div class="caption">水温 20.5°C · 盐度 32.1 PSU</div></div>
+      <div class="metric"><div class="label"><span class="dot"></span>鱼群轨迹</div><div class="value" id="observations">128 <span class="unit">条</span></div><div class="caption">近 30 分钟内记录的轨迹</div></div>
+      <div class="metric"><div class="label">1 小时后预计渔获</div><div class="value" id="point">12.4 <span class="unit">公斤 / 小时</span></div><div class="caption" id="interval">预测范围 8.1–17.8</div></div>
+      <div class="metric"><div class="label">水体浊度</div><div class="value">8.0 <span class="unit">NTU</span></div><div class="caption">水温 20.5°C · 盐度 32.1 PSU</div></div>
       <div class="metric"><div class="label">数据状态</div><div class="value" id="freshness">在线</div><div class="caption" id="freshness-detail">数据时间：2026-10-09 10:00</div></div>
     </section>
     <div class="grid">
       <section class="panel">
-        <div class="panel-head"><div><h2>每小时能捕多少鱼？</h2><div class="caption">按相同作业条件折算的每小时渔获量（公斤），也称 CPUE。</div></div></div>
+        <div class="panel-head"><div><h2>每小时渔获量</h2><div class="caption">按相同作业条件折算，单位为公斤。</div></div><output id="inspect-readout" for="inspect" role="status"></output></div>
         <div class="chart-wrap"><svg id="trend" viewBox="0 0 680 300" role="img" aria-label="每小时渔获量的历史与预测曲线" aria-describedby="observation-summary"></svg></div>
         <div class="legend"><span><i class="swatch"></i>历史</span><span><i class="swatch pred"></i>预测</span><span><i class="swatch band"></i>预测范围</span></div>
-        <div class="inspect"><label for="inspect">拖动查看各时刻</label><input id="inspect" type="range" min="0" max="10" step="1" value="6"><output id="inspect-readout" for="inspect" role="status"></output></div>
+        <div class="inspect"><label for="inspect">选择时间</label><div class="time-controls"><button id="earlier" type="button" aria-label="前 15 分钟">←</button><input id="inspect" type="range" min="0" max="10" step="1" value="6"><button id="later" type="button" aria-label="后 15 分钟">→</button></div></div>
         <div class="panel-body">
           <button type="button" id="export-trend"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>下载渔情表（CSV）</button>
           <details><summary>查看趋势数据表</summary><div class="table-scroll"><table><caption class="sr-only">曲线对应的数值</caption><thead><tr><th>相对时间</th><th>CPUE</th><th>类型</th><th>范围下限</th><th>范围上限</th></tr></thead><tbody id="chart-data"></tbody></table></div></details>
         </div>
       </section>
       <section class="panel">
-        <div class="panel-head"><div><h2>哪些海区记录的轨迹多？</h2><div class="caption">点选海区查看轨迹数和占比。位置仅作示意。</div></div></div>
+        <div class="panel-head"><div><h2>海区轨迹分布</h2><div class="caption">点选海区查看轨迹数和占比。位置仅作示意。</div></div></div>
         <div class="map"><svg viewBox="0 0 460 285" role="group" aria-label="海区网格 A 到 F 的观测分布">
           <title>示意网格。点击海区，或聚焦后按回车选择</title>
           <defs><pattern id="mapGrid" width="30" height="30" patternUnits="userSpaceOnUse"><path class="m-grid" d="M30 0H0V30"/></pattern></defs>
@@ -367,19 +386,25 @@
     const {plot,rows,cells}=views[index]??=buildView(item);
     byId('trend').replaceChildren(plot);
     byId('chart-data').replaceChildren(...cells);
-    byId('point').innerHTML=`${item.point} <span class="unit">公斤 / 标准作业小时</span>`;
+    byId('point').innerHTML=`${item.point} <span class="unit">公斤 / 小时</span>`;
     byId('interval').textContent=`预测范围 ${item.lower}–${item.upper}`;
-    byId('observations').innerHTML=`${item.count} <span class="unit">条 / 30 分钟</span>`;
+    byId('observations').innerHTML=`${item.count} <span class="unit">条</span>`;
     currentRows=rows;renderInspect();renderArea();
   }
   function renderInspect() {
     const index=Number(byId('inspect').value), row=currentRows[index];if(!row)return;
     const [minute,value,kind,low,high]=row, when=minute===0?'现在':(minute>0?'+':'−')+Math.abs(minute)+' min';
-    byId('inspect-readout').textContent=`${when} · ${kind} · 每小时 ${value} 公斤`+(low===''?'':` · 范围 ${low}–${high}`);
+    byId('inspect-readout').textContent=`${minute===0?'当前观测':when+' · '+kind} · 每小时 ${value} 公斤`+(low===''?'':` · 范围 ${low}–${high}`);
+    byId('inspect-readout').toggleAttribute('data-forecast',minute>0);
+    byId('inspect').setAttribute('aria-valuetext',byId('inspect-readout').textContent);
+    byId('earlier').disabled=index===0;
+    byId('later').disabled=index===currentRows.length-1;
     byId('trend-cursor').setAttribute('x1',x(index));byId('trend-cursor').setAttribute('x2',x(index));
     byId('trend-marker').setAttribute('cx',x(index));byId('trend-marker').setAttribute('cy',y(value));
   }
   byId('inspect').addEventListener('input',renderInspect);
+  byId('earlier').onclick=()=>{byId('inspect').stepDown();renderInspect();};
+  byId('later').onclick=()=>{byId('inspect').stepUp();renderInspect();};
   byId('trend').addEventListener('click',event=>{
     const box=byId('trend').getBoundingClientRect(), position=(event.clientX-box.left)/box.width*680;
     byId('inspect').value=String(Math.max(0,Math.min(10,Math.round((position-left)/(right-left)*10))));renderInspect();
@@ -391,7 +416,7 @@
     const total=counts.reduce((sum,[,count])=>sum+count,0), chosen=counts.find(([name])=>name===area)[1];
     byId('map-values').textContent=counts.map(([name,count])=>`${name} ${count}`).join(' · ');
     document.querySelectorAll('[data-area]').forEach(cell=>cell.setAttribute('aria-pressed',String(cell.dataset.area===area)));
-    byId('area-detail').textContent=`选定区域 ${area} · ${chosen} 条 / 30 分钟 · 占六区合计 ${Math.round(chosen/total*100)}%`;
+    byId('area-detail').textContent=`选定区域 ${area} · ${chosen} 条 · 占六区合计 ${Math.round(chosen/total*100)}%`;
   }
   document.querySelectorAll('[data-area]').forEach(cell=>{
     const choose=()=>{area=cell.dataset.area;renderArea();};
