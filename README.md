@@ -4,13 +4,18 @@
 
 [![Build](https://github.com/Chumaniac/marine-fisheries-app/actions/workflows/user-edition.yml/badge.svg?branch=main)](https://github.com/Chumaniac/marine-fisheries-app/actions/workflows/user-edition.yml) [![License](https://img.shields.io/badge/license-MIT-555)](LICENSE)
 
-给渔船采集员和岸上复核人员用。出海时登记鱼种和渔获量，回到岸上找出漏填、单位不对或识别分数偏低的记录，再按批次追踪加工、冷链和交付进度。
+登记渔获，筛出漏填或需要复核的样本，跟踪每批渔获的加工、冷链和交付进度。
 
-**[用示例数据走一遍](https://chumaniac.github.io/marine-fisheries-app/)** · [下载 Mac 版（Apple 芯片）](https://github.com/Chumaniac/marine-fisheries-app/releases/tag/user-2026.11.19)
+**[用示例数据查看渔获趋势](https://chumaniac.github.io/marine-fisheries-app/)**
 
-- **看渔获变化**　选一个鱼种，查看每小时的渔获量和下一小时的预测范围。
-- **交接待查样本**　打开「样本复核」，调整最低识别分数，勾选「只看待复核」，下载清单交给同事。按 1、2、3 可在三个页面间切换。
-- **用自己的记录**　网页版只用模拟数据，不连接设备。安装后可以断网录入、联网同步。要识别鱼种图片，还需装入自己的识别模型。
+## 下载
+
+[Windows x64](https://github.com/Chumaniac/marine-fisheries-app/releases/download/desktop-2026.12.15/Marine-offline-windows-x64.zip) · [Mac（Apple 芯片）](https://github.com/Chumaniac/marine-fisheries-app/releases/download/user-2026.11.19/marine-fisheries-app-macos-arm64-2026.11.19.zip) · [Linux x64](https://github.com/Chumaniac/marine-fisheries-app/releases/download/desktop-2026.12.15/Marine-offline-linux-x64.tar.gz)
+
+- **Mac 版**可录入实际渔获，断网时先保存，联网后同步。图片识别需自行配置模型。
+- **网页、Windows 和 Linux 演示版**使用模拟数据，可按鱼种查看趋势，调整识别分数门槛，下载待复核清单。
+
+解压后，Windows 双击 `Marine.exe`，Linux 运行 `./Marine`。使用时保留终端窗口，按 Ctrl+C 退出。
 
 [![澜知海洋的观测趋势、网络状态与批次进度](docs/preview/online.png)](https://chumaniac.github.io/marine-fisheries-app/)
 
