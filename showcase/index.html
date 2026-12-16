@@ -234,13 +234,68 @@
       #review .range-row {gap:8px;padding:8px}
       .range-row input {min-width:0}
     }
+    /* Shared navigation stays in place while the selected data changes. */
+    @media screen {
+      header{padding:12px max(24px,calc(50% - 608px));gap:16px}
+      header .view-navigation{border:0;margin:0 0 0 32px;gap:8px}
+      header .view-navigation a{font-size:14px;min-height:40px;padding:0 16px;border:0;border-radius:10px}
+      header .view-navigation a:is(:hover,[aria-current]){background:var(--hover);color:var(--accent)}
+      .hero:not([hidden]){display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;
+        padding:24px 32px;gap:24px;border-radius:16px;margin-bottom:24px;
+        background:color-mix(in srgb,var(--ink) 60%,var(--accent));color:var(--surface)}
+      .hero h1{font-size:30px;font-weight:650;letter-spacing:-.02em;margin:4px 0}
+      .hero .trial-note,.hero .intro{padding:0;background:none;color:inherit;margin:0;opacity:.9}
+      .hero .trial-note{font-size:12px;letter-spacing:.14em}
+      .ocean{position:absolute;right:0;top:50%;transform:translateY(-50%);width:52%;z-index:-1;opacity:.85}
+      #review-link{background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:600}
+      #review-link:hover{background:var(--hover)}
+      #review-link:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+      .toolbar{align-items:center;gap:16px;margin:0 0 16px;padding:0}
+      .control-label{font-size:13px}
+      .metrics{border:0;background:transparent;gap:16px;overflow:visible}
+      .metrics .metric{border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px color-mix(in srgb,var(--ink) 3%,transparent)}
+      .metric .label{color:var(--muted);font-weight:500;display:flex;align-items:center}
+      .metric .value{font-weight:600;font-variant-numeric:tabular-nums;margin:4px 0}
+      .grid{gap:16px}
+      .panel-head{padding:20px 24px}
+      .panel h2{font-size:18px;font-weight:600}
+      .metric .dot{display:none}
+      #freshness{font-size:24px;line-height:2}
+      #inspect-readout{background:var(--surface-2);padding:6px 10px;border-radius:8px}
+      [data-showcase] {scroll-margin-top:96px}
+    }
+    @media screen and (max-width:850px) {
+      header{display:grid;grid-template-columns:36px 1fr auto;gap:8px;padding:12px 16px 8px}
+      header .view-navigation{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);margin:0;gap:4px}
+      header .view-navigation a{justify-content:center;padding:0 4px;font-size:13px}
+      .metrics{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+      .metrics .metric{padding:14px}
+      .hero:not([hidden]){padding:20px;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+      .hero h1{font-size:24px}
+      .ocean{width:70%;right:-12%;opacity:.5}
+      .hero .intro{display:none}
+      .toolbar{gap:10px}
+      .controls[role=group]{display:flex}
+      .controls[role=group] .control-label{margin:0 12px 0 0}
+      .controls[role=group] button{flex:1;min-width:0;padding:6px;justify-content:center}
+      #review-link{padding:10px 12px;font-size:13px}
+      .panel-head{padding:16px}
+      .metric .value .unit{font-size:11px;margin:0}
+      #freshness{line-height:1.6}
+    }
+    @media(max-width:500px){
+      .hero:not([hidden]){justify-content:space-between;padding:16px;gap:8px}
+      .hero h1{font-size:21px}
+      .ocean{opacity:.26}
+    }
   </style>
 </head>
 <body>
 <a class="skip" href="#main">跳转到内容</a>
 <header>
   <img src="./marine.svg" width="40" height="40" alt="">
-  <div class="brand">澜知 · 海洋渔业<small>MARINE FISHERIES INTELLIGENCE</small></div>
+  <div class="brand">澜知海洋<small>MARINE</small></div>
+  <nav class="view-navigation" aria-label="观测工作区"><a href="#overview" aria-current="page" aria-keyshortcuts="1" title="快捷键 1">观测总览</a><a href="#review" aria-keyshortcuts="2" title="快捷键 2">样本复核</a><a href="#trace" aria-keyshortcuts="3" title="快捷键 3">批次进度</a></nav>
   <button type="button" id="theme-toggle" class="theme-toggle" aria-label="切换到深色外观">
     <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
     <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -248,11 +303,22 @@
 </header>
 <main id="main">
   <section class="hero">
-    <div><h1>海上观测记录</h1><p class="intro">查看渔获趋势，筛选并下载待复核样本。</p></div>
-    <p class="trial-note">模拟数据</p>
+    <div><p class="trial-note">模拟数据</p><h1>海上观测记录</h1><p class="intro">从鱼群轨迹到渔获预测，查看海区变化。</p></div>
+    <svg class="ocean" viewBox="0 0 500 160" fill="none" aria-hidden="true">
+      <g stroke="currentColor" opacity=".42">
+        <path id="swell" d="M-5 80C130 94 120 7 235 44S390 190 525 36"/>
+        <use href="#swell" y="-96"/><use href="#swell" y="-88"/><use href="#swell" y="-80"/><use href="#swell" y="-72"/><use href="#swell" y="-64"/><use href="#swell" y="-56"/><use href="#swell" y="-48"/><use href="#swell" y="-40"/><use href="#swell" y="-32"/><use href="#swell" y="-24"/><use href="#swell" y="-16"/><use href="#swell" y="-8"/><use href="#swell" y="8"/><use href="#swell" y="16"/><use href="#swell" y="24"/><use href="#swell" y="32"/><use href="#swell" y="40"/><use href="#swell" y="48"/><use href="#swell" y="56"/><use href="#swell" y="64"/><use href="#swell" y="72"/><use href="#swell" y="80"/><use href="#swell" y="88"/><use href="#swell" y="96"/><use href="#swell" y="104"/><use href="#swell" y="112"/><use href="#swell" y="120"/><use href="#swell" y="128"/>
+      </g>
+      <g transform="translate(285 80)" stroke="currentColor">
+        <circle r="66" stroke-dasharray="1 4"/><circle r="48"/><circle r="31" stroke-dasharray="3 4"/>
+        <path d="M0 -74V-38M0 38V74M-74 0H-38M38 0H74"/>
+        <path d="M-17 15L9 -22L16 22L0 9Z" fill="currentColor"/>
+      </g>
+    </svg>
+    <a href="#review" id="review-link">查看待复核样本</a>
   </section>
   <p id="page-error" class="status weak" role="alert" hidden>页面出错了，刷新后再试。</p>
-  <nav class="view-navigation" aria-label="观测工作区"><a href="#overview" aria-current="page" aria-keyshortcuts="1" title="快捷键 1">观测总览</a><a href="#review" aria-keyshortcuts="2" title="快捷键 2">样本复核</a><a href="#trace" aria-keyshortcuts="3" title="快捷键 3">批次进度</a></nav>
+
   <div class="toolbar">
     <div class="controls" id="species-control"><label class="control-label" for="species">选择鱼种</label><select id="species"><option value="0">示例鱼种 A</option><option value="1">示例鱼种 B</option><option value="2">示例鱼种 C</option></select></div>
     <div class="controls" role="group" aria-label="模拟网络"><span class="control-label">模拟网络</span><button type="button" data-mode="online" aria-pressed="true">正常</button><button type="button" data-mode="weak" aria-pressed="false">弱网</button><button type="button" data-mode="offline" aria-pressed="false">离线</button></div>
@@ -498,6 +564,7 @@
       tag.textContent=label;
     });
     const count=list.filter(item=>item.pending).length;
+    byId('review-link').textContent=count ? '复核 '+count+' 个样本 →' : '查看复核结果 →';
     byId('review-count').textContent=count+' / '+list.length+' 个待复核 · 已复核 '+checked.size+' 个 · 显示 '+visible.length+' 条';
     byId('empty').hidden=visible.length>0;
     const save=byId('export-review');
@@ -515,10 +582,12 @@
   const workspaces=['overview','review','trace'];
   function showWorkspace(focus=false){
     const key=workspaces.includes(location.hash.slice(1))?location.hash.slice(1):'overview';
-    byId('species-control').hidden=key!=='overview';
+    const overview=key==='overview';
+    byId('species-control').hidden=!overview;
+    document.querySelector('.hero').hidden=!overview;
     for(const panel of document.querySelectorAll('[data-showcase]'))panel.hidden=panel.dataset.showcase!==key;
     for(const link of document.querySelectorAll('.view-navigation a')){if(link.hash==='#'+key)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
-    if(focus){const heading=byId(key).querySelector('h2')||byId(key);heading.tabIndex=-1;heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});}
+    if(focus){const heading=byId(key).querySelector('h2')||byId(key);heading.tabIndex=-1;heading.focus({preventScroll:true});window.scrollTo(0,0);}
   }
   addEventListener('hashchange',()=>showWorkspace(true));showWorkspace();
   // 1, 2 and 3 switch workspace unless the reader is typing in a control.
