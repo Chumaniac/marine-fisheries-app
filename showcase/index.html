@@ -175,9 +175,11 @@
     #export-review:hover:not(:disabled),#advance:hover:not(:disabled){box-shadow:0 0 0 3px var(--line)}
     .sample{display:grid;align-items:center;border-top:1px solid var(--line);font-size:14px;grid-template-columns:auto 1fr auto;padding:16px 0;gap:24px;font-variant-numeric:tabular-nums}
     .sample .sample-action{display:flex;align-items:center;gap:8px;justify-content:flex-end}
-    .sample-action button{font-size:13px;min-height:36px;padding:4px 12px}
-    .review-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px}
-    .review-tools .caption{flex:1;min-width:160px}
+    .sample-action button{font-size:14px;min-height:44px;padding:4px 12px}
+    .review-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 12px;padding:8px 12px;background:var(--surface-2);border-radius:10px}
+    .review-tools .caption{flex:1;min-width:105px;font-size:14px;color:var(--ink)}
+    #undo-review{min-height:44px}
+    #samples .sample:first-of-type{border-top:0}
     @media(max-width:560px){
       #samples .sample{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding-block:12px}
       .sample progress{grid-column:1}
@@ -402,14 +404,17 @@
         <button type="button" id="export-review"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>下载清单（CSV）</button>
       </div>
       <div class="panel-body">
-        <p class="caption">分数越高，系统对识别结果越有把握。拖动滑块，低于所选分数的样本会标记为“人工复核”。下载只包含当前显示的样本。</p>
+        <p class="caption">低于所选分数的样本需人工复核。下载只包含当前显示的样本。</p>
         <div class="range-row"><label for="threshold">最低分数</label><input id="threshold" type="range" min="50" max="95" value="80" step="5"><output id="threshold-value" for="threshold">80%</output></div>
         <div class="queue-controls">
           <label><input type="checkbox" id="pending-only" aria-controls="samples">只看待复核</label>
           <span class="caption" id="review-count" role="status"></span>
         </div>
+        <div class="review-tools">
+          <span class="caption" id="review-action" role="status">标记只在本页保留</span>
+          <button type="button" id="undo-review" disabled>撤销上一步</button>
+        </div>
         <div id="samples"></div>
-        <div class="review-tools"><span class="caption">复核标记只在本页保留，下载清单可保存当前结果。</span><button type="button" id="undo-review" disabled>撤销上一步</button></div>
         <p id="empty" hidden>目前没有需要人工检查的样本。取消“只看待复核”可查看全部记录。</p>
       </div>
     </section>
@@ -544,7 +549,14 @@
     if(checked.has(id))checked.delete(id);else checked.add(id);
     renderSamples();
   }
-  byId('undo-review').onclick=()=>{if(edits.length)toggleReview(edits.pop())};
+  byId('undo-review').onclick=()=>{
+    if(!edits.length)return;
+    const id=edits.pop();
+    toggleReview(id);
+    byId('review-action').textContent='已撤销'+id+'的操作';
+    const entry=sampleRows[samples.findIndex(sample=>sample.id===id)];
+    (entry.row.hidden?byId('pending-only'):entry.button).focus();
+  };
   const sampleRows=samples.map(sample=>{
     const row=document.createElement('div');
     row.className='sample';
@@ -560,6 +572,7 @@
       edits.push(sample.id);
       if(edits.length>50)edits.shift();
       toggleReview(sample.id);
+      byId('review-action').textContent=sample.id+(checked.has(sample.id)?' 已复核':' 已取消标记');
       if(row.hidden)(sampleRows.find(entry=>!entry.row.hidden)?.button??byId('undo-review')).focus();
     };
     actions.append(tag,button);
