@@ -288,6 +288,33 @@
       .hero h1{font-size:21px}
       .ocean{opacity:.26}
     }
+  
+    @media screen {
+      .hero:not([hidden]){min-height:160px;border-radius:16px;gap:32px}
+      .ocean{right:-3%;opacity:.72}
+      .hero .intro{max-width:28em;line-height:1.7}
+      .metric .label svg{margin-left:auto;color:var(--accent);flex-shrink:0}
+      .metric .value{letter-spacing:-.025em}
+      .metric .unit{letter-spacing:normal}
+      .metrics .metric{border:0;border-radius:0;box-shadow:none;background:transparent}
+      .metrics{background:var(--surface);border:1px solid var(--line);border-radius:16px;gap:0;overflow:hidden}
+      .metrics .metric+.metric{border-left:1px solid var(--line)}
+      .catch-area{fill:var(--accent);opacity:.09}
+      .panel-head h2{letter-spacing:.02em}
+      #inspect-readout{font-variant-numeric:tabular-nums}
+    }
+    @media screen and (max-width:900px) {
+      .metrics .metric:nth-child(odd){border-left:0}
+      .metrics .metric:nth-child(n+3){border-top:1px solid var(--line)}
+      .hero:not([hidden]){min-height:116px;gap:12px}
+      .hero .intro{max-width:22em}
+    }
+    @media screen and (max-width:600px) {
+      .ocean{opacity:.28}
+      .metric .label svg{width:16px}
+      .metrics .metric{padding:16px 12px}
+      .metric .label{font-size:12px;gap:4px}
+    }
   </style>
 </head>
 <body>
@@ -303,7 +330,7 @@
 </header>
 <main id="main">
   <section class="hero">
-    <div><p class="trial-note">模拟数据</p><h1>海上观测记录</h1><p class="intro">从鱼群轨迹到渔获预测，查看海区变化。</p></div>
+    <div><p class="trial-note">模拟数据</p><h1>海上观测记录</h1><p class="intro">选择鱼群，查看过去 90 分钟的渔获和未来 1 小时的预测。</p></div>
     <svg class="ocean" viewBox="0 0 500 160" fill="none" aria-hidden="true">
       <g stroke="currentColor" opacity=".42">
         <path id="swell" d="M-5 80C130 94 120 7 235 44S390 190 525 36"/>
@@ -327,10 +354,10 @@
   <div id="overview" data-showcase="overview">
     <p id="observation-summary" class="observation-summary" role="status"></p>
     <section class="metrics" aria-label="观测概况">
-      <div class="metric"><div class="label"><span class="dot"></span>鱼群轨迹</div><div class="value" id="observations">128 <span class="unit">条</span></div><div class="caption">近 30 分钟内记录的轨迹</div></div>
-      <div class="metric"><div class="label">1 小时后预计渔获</div><div class="value" id="point">12.4 <span class="unit">公斤 / 小时</span></div><div class="caption" id="interval">预测范围 8.1–17.8</div></div>
-      <div class="metric"><div class="label">水体浊度</div><div class="value">8.0 <span class="unit">NTU</span></div><div class="caption">水温 20.5°C · 盐度 32.1 PSU</div></div>
-      <div class="metric"><div class="label">数据状态</div><div class="value" id="freshness">在线</div><div class="caption" id="freshness-detail">数据时间：2026-10-09 10:00</div></div>
+      <div class="metric"><div class="label"><span class="dot"></span>鱼群轨迹<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12Q12 2 18 12Q12 22 2 12ZM18 12L22 8V16ZM7 11v1"/></svg></div><div class="value" id="observations">128 <span class="unit">条</span></div><div class="caption">近 30 分钟内记录的轨迹</div></div>
+      <div class="metric"><div class="label">1 小时后预计渔获<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17L9 11L13 15L21 6M14 6H21V13"/></svg></div><div class="value" id="point">12.4 <span class="unit">公斤 / 小时</span></div><div class="caption" id="interval">预测范围 8.1–17.8</div></div>
+      <div class="metric"><div class="label">水体浊度<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2Q5 11 5 15A7 7 0 0 0 19 15Q19 11 12 2ZM9 15Q9 18 12 18"/></svg></div><div class="value">8.0 <span class="unit">NTU</span></div><div class="caption">水温 20.5°C · 盐度 32.1 PSU</div></div>
+      <div class="metric"><div class="label">数据状态<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V16M9 19V12M14 19V8M19 19V4"/></svg></div><div class="value" id="freshness">在线</div><div class="caption" id="freshness-detail">数据时间：2026-10-09 10:00</div></div>
     </section>
     <div class="grid">
       <section class="panel">
@@ -434,6 +461,7 @@
     markup+=`<rect class="c-zone" x="${x(6)}" y="${upper}" width="${right-x(6)}" height="${lower-upper}"/>`;
     markup+=`<path class="c-band" d="${path(high,6)} ${low.map((v,i)=>`L${x(i+6)},${y(v)}`).reverse().join(' ')} Z"/>`;
     markup+=`<line class="c-start" x1="${x(6)}" y1="${upper}" x2="${x(6)}" y2="${lower}"/><text x="${x(6)+8}" y="20">预测起点</text>`;
+    markup+=`<path class="catch-area" d="${path(item.history,0)} L${x(6)},${lower} H${left} Z"/>`;
     markup+=`<path class="c-history" d="${path(item.history,0)}"/><path class="c-forecast" d="${path(item.forecast,6)}"/>`;
     item.history.forEach((v,i)=>{markup+=`<circle class="c-history-point" cx="${x(i)}" cy="${y(v)}" r="3.5"/>`;});
     item.forecast.slice(1).forEach((v,i)=>{markup+=`<circle class="c-forecast-point" cx="${x(i+7)}" cy="${y(v)}" r="3.5"/>`;});
