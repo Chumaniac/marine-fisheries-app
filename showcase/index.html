@@ -178,7 +178,7 @@
     .sample-action button{font-size:14px;min-height:44px;padding:4px 12px}
     .review-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 12px;padding:8px 12px;background:var(--surface-2);border-radius:10px}
     .review-tools .caption{flex:1;min-width:105px;font-size:14px;color:var(--ink)}
-    #undo-review{min-height:44px}
+    .review-tools button{min-height:44px}
     #samples .sample:first-of-type{border-top:0}
     @media(max-width:560px){
       #samples .sample{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding-block:12px}
@@ -411,8 +411,10 @@
           <span class="caption" id="review-count" role="status"></span>
         </div>
         <div class="review-tools">
-          <span class="caption" id="review-action" role="status">标记只在本页保留</span>
+          <span class="caption" id="review-action" role="status">刷新后可继续复核</span>
           <button type="button" id="undo-review" disabled>撤销上一步</button>
+          <button type="button" id="clear-review" disabled>重置复核</button>
+          <span class="caption" id="review-storage" role="status" hidden></span>
         </div>
         <div id="samples"></div>
         <p id="empty" hidden>目前没有需要人工检查的样本。取消“只看待复核”可查看全部记录。</p>
@@ -545,9 +547,50 @@
   }
   const samples=[{id:'样本 01',p:.96},{id:'样本 02',p:.87},{id:'样本 03',p:.76},{id:'样本 04',p:.62},{id:'样本 05',p:.54}];
   const checked=new Set(), edits=[];
+  const reviewKey='marine.review.example.v1';
+  function parseProgress(raw,samples){
+    if(!raw||raw.length>2048)return null;
+    let value;
+    try{value=JSON.parse(raw);}catch{return null;}
+    if(!Number.isInteger(value?.threshold)||value.threshold<50||value.threshold>95||value.threshold%5||
+       typeof value.pending!=='boolean'||!Array.isArray(value.ids)||value.ids.length>samples.length||
+       !value.ids.every(id=>samples.some(sample=>sample.id===id)))return null;
+    return value;
+  }
+  function storageWarning(){
+    byId('review-storage').hidden=false;
+    byId('review-storage').textContent='浏览器无法保存进度，离开前请下载清单。';
+  }
+  try{
+    const saved=parseProgress(sessionStorage.getItem(reviewKey),samples);
+    if(saved){
+      saved.ids.forEach(id=>checked.add(id));
+      byId('pending-only').checked=saved.pending;
+      byId('threshold').value=String(saved.threshold);
+      byId('review-action').textContent='已恢复本标签页的复核进度';
+    }
+  }catch{storageWarning();}
+  function updateProgress(){
+    renderSamples();
+    try{
+      if(byId('clear-review').disabled)sessionStorage.removeItem(reviewKey);
+      else sessionStorage.setItem(reviewKey,JSON.stringify({ids:[...checked],pending:byId('pending-only').checked,threshold:Number(byId('threshold').value)}));
+      byId('review-storage').hidden=true;
+    }catch{storageWarning();}
+  }
+  byId('clear-review').onclick=()=>{
+    if(checked.size&&!confirm('清除本页的复核标记，恢复默认筛选？'))return;
+    checked.clear();
+    edits.length=0;
+    byId('pending-only').checked=false;
+    byId('threshold').value='80';
+    updateProgress();
+    byId('review-action').textContent='已恢复默认设置';
+    byId('threshold').focus();
+  };
   function toggleReview(id){
     if(checked.has(id))checked.delete(id);else checked.add(id);
-    renderSamples();
+    updateProgress();
   }
   byId('undo-review').onclick=()=>{
     if(!edits.length)return;
@@ -590,6 +633,7 @@
     const threshold=Number(byId('threshold').value)/100;
     const list=reviewList(samples,threshold,byId('pending-only').checked,checked);
     byId('undo-review').disabled=!edits.length;
+    byId('clear-review').disabled=!checked.size&&!byId('pending-only').checked&&threshold===.8;
     const visible=list.filter(item=>item.visible);
     const score=byId('threshold').value+'%';
     byId('threshold-value').textContent=score;
@@ -615,8 +659,8 @@
       ...visible.map(({id,p,label})=>[id,p.toFixed(2),threshold.toFixed(2),label].join(','))
     ]);
   }
-  byId('threshold').addEventListener('input',renderSamples);
-  byId('pending-only').addEventListener('change',renderSamples);
+  byId('threshold').addEventListener('input',updateProgress);
+  byId('pending-only').addEventListener('change',updateProgress);
   const traceTexts=['已保存到本机，还没有上传。','加密副本已上传，还没有提交给协作方。','已提交给协作方，正在等待确认。','协作方已确认，这批记录的来源已更新。'];
   function renderTrace(){document.querySelectorAll('.trace-list li').forEach((li,index)=>li.classList.toggle('done',index<=traceStep));byId('trace-result').textContent=mode==='offline'&&traceStep<3?'离线时暂停上传和提交，恢复网络后可以继续。':traceTexts[traceStep];byId('advance').disabled=mode==='offline'||traceStep===3;byId('advance').textContent=['模拟上传副本','模拟提交记录','模拟确认','已完成'][traceStep];}
   byId('advance').addEventListener('click',()=>{traceStep=Math.min(3,traceStep+1);renderTrace();});byId('reset').addEventListener('click',()=>{traceStep=0;renderTrace();});

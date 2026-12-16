@@ -81,23 +81,32 @@ def register_review(app, store, identity, operator):
 
     @app.get("/v1/reviews")
     def queue(claims=Depends(identity)):
+        # Filter before sampling so other operators' leases do not occupy the pool.
+        now = time.time()
+        scope = (claims["sub"], now, claims["tenant"])
+        available = """coalesce(json_extract(payload,'$.lease.actor'), '') = ?
+                       OR coalesce(json_extract(payload,'$.lease.expiresAt'), 0) <= ?"""
         with store.connect() as db:
-            records = [
+            db.execute("BEGIN")
+            total, pending, free = db.execute(
+                f"""SELECT count(*), count(*) FILTER (WHERE state='queued'),
+                     count(*) FILTER (WHERE state='queued' AND ({available}))
+                     FROM (SELECT payload, json_extract(payload,'$.state') AS state
+                           FROM reviews WHERE tenant=?)""",
+                scope,
+            ).fetchone()
+            queued = [
                 json.loads(row["payload"])
                 for row in db.execute(
-                    "SELECT payload FROM reviews WHERE tenant=? AND json_extract(payload,'$.state')='queued' ORDER BY rowid LIMIT 1000",
-                    (claims["tenant"],),
+                    f"""SELECT payload FROM reviews
+                        WHERE ({available}) AND tenant=? AND json_extract(payload,'$.state')='queued'
+                        ORDER BY rowid LIMIT 1000""",
+                    scope,
                 )
             ]
-            total = db.execute(
-                "SELECT count(*),sum(CASE WHEN json_extract(payload,'$.state')='queued' THEN 1 ELSE 0 END) FROM reviews WHERE tenant=?",
-                (claims["tenant"],),
-            ).fetchone()
-        queued_total = total[1] or 0
-        reviewed_total = total[0] - queued_total
-        queued = records
+        counts = {"queued": pending, "reviewed": total - pending, "claimedByOthers": pending - free}
         if not queued:
-            return {"items": [], "queued": 0, "reviewed": reviewed_total}
+            return {"items": [], **counts}
         classes = sorted(queued[0]["prediction"]["probabilities"])
         chosen = uncertainty_diversity(
             [[r["prediction"]["probabilities"][c] for c in classes] for r in queued],
@@ -109,12 +118,11 @@ def register_review(app, store, identity, operator):
                 {"id": queued[i]["id"], "revision": queued[i]["revision"], "state": "queued"}
                 for i in chosen
             ],
-            "queued": queued_total,
-            "reviewed": reviewed_total,
+            **counts,
             "candidatePool": {
                 "considered": len(queued),
                 "limit": 1000,
-                "hasMore": queued_total > len(queued),
+                "hasMore": free > len(queued),
             },
             "strategy": "entropy + embedding diversity + random sentinel; blind labels",
         }
@@ -152,12 +160,14 @@ def register_review(app, store, identity, operator):
                 raise KeyError("review")
             record = json.loads(row[0])
             lease = record.get("lease", {})
-            if lease.get("expiresAt", 0) > time.time() and lease.get("actor") != claims["sub"]:
+            now = time.time()
+            active = lease.get("expiresAt", 0) > now
+            if active and lease.get("actor") != claims["sub"]:
                 raise HTTPException(409, "Review already claimed")
             record["lease"] = {
                 "actor": claims["sub"],
-                "startedAt": time.time(),
-                "expiresAt": time.time() + 900,
+                "startedAt": lease.get("startedAt", now) if active else now,
+                "expiresAt": now + 900,
             }
             db.execute(
                 "UPDATE reviews SET payload=? WHERE tenant=? AND id=?",
@@ -175,10 +185,15 @@ def register_review(app, store, identity, operator):
             if not row:
                 raise KeyError("review")
             record = json.loads(row["payload"])
-            if record["history"] and record["history"][-1]["requestId"] == body.requestId:
-                if any(record["history"][-1].get(k) != v for k, v in body.model_dump().items()):
+            for previous in reversed(record["history"]):
+                if previous["requestId"] != body.requestId:
+                    continue
+                if previous["reviewer"] != claims["sub"] or any(
+                    previous.get(k) != v for k, v in body.model_dump().items()
+                ):
                     raise ValueError("IDEMPOTENCY_CONFLICT")
-                return {"id": review_id, "revision": record["revision"], "state": record["state"]}
+                # A delayed retry must return its original receipt, never a newer label.
+                return {"id": review_id, "revision": previous["expectedRevision"] + 1, "state": "reviewed"}
             published = db.execute(
                 "SELECT 1 FROM edge_review_links l JOIN events e ON e.tenant=l.tenant AND e.id=l.id WHERE l.tenant=? AND l.review_id=?",
                 (claims["tenant"], review_id),

@@ -28,6 +28,20 @@ def test_review_dedup_blind_queue_and_explicit_label(tmp_path):
         assert "prediction" not in queue["items"][0]
         identity = first["reviewId"]
         assert client.get(f"/v1/reviews/{identity}/image").status_code == 200
+        with app.state.store.connect() as db:
+            def set_lease(expires):
+                import time
+                db.execute("UPDATE reviews SET payload=json_set(payload, '$.lease.actor', ?, '$.lease.expiresAt', ?)",
+                           ("another-reviewer", time.time() + expires))
+                db.commit()
+            set_lease(900)
+            taken = client.get("/v1/reviews").json()
+            assert taken["items"] == [] and taken["claimedByOthers"] == taken["queued"] == 1
+            assert client.post(f"/v1/reviews/{identity}/claim").status_code == 409
+            set_lease(-1)
+        assert client.post(f"/v1/reviews/{identity}/claim").status_code == 200
+        mine = client.get("/v1/reviews").json()
+        assert mine["claimedByOthers"] == 0 and mine["items"][0]["id"] == identity
         payload = {
             "requestId": "synthetic-label-test",
             "label": "saithe",
@@ -37,6 +51,8 @@ def test_review_dedup_blind_queue_and_explicit_label(tmp_path):
         first = client.post(f"/v1/reviews/{identity}/label", json=payload)
         assert first.status_code == 200
         assert client.post(f"/v1/reviews/{identity}/label", json=payload).json() == first.json()
+        conflict = client.post(f"/v1/reviews/{identity}/label", json={**payload, "label": "unknown"})
+        assert conflict.status_code == 409
         assert client.get("/v1/reviews").json()["queued"] == 0
         assert client.get("/v1/review-training-export?check=true").json()["samples"] == 1
         import zipfile

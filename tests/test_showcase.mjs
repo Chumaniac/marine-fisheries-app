@@ -74,3 +74,9 @@ console.log('showcase checks passed');
 const checked = new Set(['b']);
 assert.deepEqual(reviewList(values,.9,true,checked).filter(x=>x.visible).map(x=>x.id),['a']);
 assert.equal(reviewList(values,.6,false,checked)[1].label,'已复核');
+
+const parseProgress=Function('return '+script.match(/function parseProgress[\s\S]*?\n  }/)[0])();
+const saved={threshold:85,ids:['a'],pending:true};
+assert.deepEqual(parseProgress(JSON.stringify(saved),values),saved);
+for(const raw of ['bad','null','x'.repeat(2049),JSON.stringify({...saved,ids:['foreign']}),JSON.stringify({...saved,threshold:83})])
+  assert.equal(parseProgress(raw,values),null);
