@@ -70,3 +70,7 @@ assert.ok(reviewList(values,.8,false).every(x=>x.visible));
 // The page stays self-contained: no remote script, style, font or image.
 assert.deepEqual(html.match(/(?:src|href)="https?:[^"]*"/g), null, 'remote resource');
 console.log('showcase checks passed');
+
+const checked = new Set(['b']);
+assert.deepEqual(reviewList(values,.9,true,checked).filter(x=>x.visible).map(x=>x.id),['a']);
+assert.equal(reviewList(values,.6,false,checked)[1].label,'已复核');

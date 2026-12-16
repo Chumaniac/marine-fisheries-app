@@ -174,6 +174,15 @@
     #export-review,#advance{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
     #export-review:hover:not(:disabled),#advance:hover:not(:disabled){box-shadow:0 0 0 3px var(--line)}
     .sample{display:grid;align-items:center;border-top:1px solid var(--line);font-size:14px;grid-template-columns:auto 1fr auto;padding:16px 0;gap:24px;font-variant-numeric:tabular-nums}
+    .sample .sample-action{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+    .sample-action button{font-size:13px;min-height:36px;padding:4px 12px}
+    .review-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px}
+    .review-tools .caption{flex:1;min-width:160px}
+    @media(max-width:560px){
+      #samples .sample{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding-block:12px}
+      .sample progress{grid-column:1}
+      .sample .sample-action{grid-area:1/2/3/3;flex-direction:column;gap:4px}
+    }
     .sample progress{accent-color:var(--accent);width:100%;height:8px}
     #empty{padding:24px 16px;background:var(--surface-2);border-radius:8px;font-size:14px;text-align:center}
     @media(min-width:851px){
@@ -307,6 +316,7 @@
           <span class="caption" id="review-count" role="status"></span>
         </div>
         <div id="samples"></div>
+        <div class="review-tools"><span class="caption">复核标记只在本页保留，下载清单可保存当前结果。</span><button type="button" id="undo-review" disabled>撤销上一步</button></div>
         <p id="empty" hidden>目前没有需要人工检查的样本。取消“只看待复核”可查看全部记录。</p>
       </div>
     </section>
@@ -435,6 +445,12 @@
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   const samples=[{id:'样本 01',p:.96},{id:'样本 02',p:.87},{id:'样本 03',p:.76},{id:'样本 04',p:.62},{id:'样本 05',p:.54}];
+  const checked=new Set(), edits=[];
+  function toggleReview(id){
+    if(checked.has(id))checked.delete(id);else checked.add(id);
+    renderSamples();
+  }
+  byId('undo-review').onclick=()=>{if(edits.length)toggleReview(edits.pop())};
   const sampleRows=samples.map(sample=>{
     const row=document.createElement('div');
     row.className='sample';
@@ -444,32 +460,45 @@
     const meter=document.createElement('progress');
     meter.value=sample.p;
     meter.setAttribute('aria-label',sample.id+' 识别分数');
-    row.append(text,meter,tag);
+    const actions=document.createElement('div'),button=document.createElement('button');
+    actions.className='sample-action';button.type='button';
+    button.onclick=()=>{
+      edits.push(sample.id);
+      if(edits.length>50)edits.shift();
+      toggleReview(sample.id);
+      if(row.hidden)(sampleRows.find(entry=>!entry.row.hidden)?.button??byId('undo-review')).focus();
+    };
+    actions.append(tag,button);
+    row.append(text,meter,actions);
     byId('samples').append(row);
-    return {row,tag};
+    return {row,tag,button};
   });
-  function reviewList(samples,threshold,onlyPending){
+  function reviewList(samples,threshold,onlyPending,reviewed=new Set()){
     return samples.map(({id,p})=>{
-      const pending=p<threshold;
-      return {id,p,pending,visible:!onlyPending||pending,label:pending?'人工复核':'保留自动结果'};
+      const done=reviewed.has(id),pending=!done&&p<threshold;
+      return {id,p,pending,visible:!onlyPending||pending,label:done?'已复核':pending?'人工复核':'保留自动结果'};
     });
   }
   function renderSamples(){
     const threshold=Number(byId('threshold').value)/100;
-    const list=reviewList(samples,threshold,byId('pending-only').checked);
+    const list=reviewList(samples,threshold,byId('pending-only').checked,checked);
+    byId('undo-review').disabled=!edits.length;
     const visible=list.filter(item=>item.visible);
     const score=byId('threshold').value+'%';
     byId('threshold-value').textContent=score;
     byId('threshold').setAttribute('aria-valuetext',score);
     list.forEach(({pending,label,visible},index)=>{
-      const {tag,row}=sampleRows[index];
+      const {tag,row,button}=sampleRows[index];
       row.hidden=!visible;
       if(tag.textContent===label)return;
+      const id=samples[index].id;
+      button.textContent=checked.has(id)?'取消标记':'标为已复核';
+      button.setAttribute('aria-label',id+' '+button.textContent);
       tag.className=pending?'pill review':'pill';
       tag.textContent=label;
     });
     const count=list.filter(item=>item.pending).length;
-    byId('review-count').textContent=count+' / '+list.length+' 个样本待复核 · 显示 '+visible.length+' 条';
+    byId('review-count').textContent=count+' / '+list.length+' 个待复核 · 已复核 '+checked.size+' 个 · 显示 '+visible.length+' 条';
     byId('empty').hidden=visible.length>0;
     const save=byId('export-review');
     save.disabled=!visible.length;
