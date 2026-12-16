@@ -101,8 +101,17 @@ function renderBatchDisposition(){
 }
 
 function clearVisible(resetForms=false){dashboardController?.abort();dashboardController=null;operationsView?.clear();lineageView?.clear(true);inputReviewEpoch++;inputReviewBusy=false;lockCollectionInputs(false);collectionInputs.clear();qualityCheck.reset();dataRequest++;classificationRequest++;collectionEpoch++;collectionPage=[];legacyCollectionState=null;collectionMembersAvailable=false;collectionState={schema:1,items:[],activeId:null};registeredDevices=[];registeredSites=[];renderLegacyCollections();$('collection-members').replaceChildren();renderCollection();batchAfter='';batchBefore='';batchPageBusy=false;batchPageCached=false;traceContext=null;traceCursors={};traceRequest++;outboxCursor=0;$('outbox-list').replaceChildren();updateOutboxActions();for(const feedback of document.querySelectorAll('.form-feedback')){feedback.hidden=true;feedback.textContent='';}if(resetForms)for(const id of ['collection-form','batch-form','review-form','classify-form','evidence-form','transition-form','transfer-form','accept-form','transform-form','cold-form','site-form','device-form','environment-form','catch-form','data-import-form','resolve-cold-form'])$(id).reset();lastOverview=null;renderOverviewScope(null);charts?.clear();renderOverviewEmpty();for(const id of ['rows','heat-rows','geo-rows'])$(id).replaceChildren();$('count').textContent='—';$('prediction').textContent='未连接';$('age').textContent='—';$('pending').textContent='需登录';$('batch-list').replaceChildren();$('transform-parents').replaceChildren();$('classification').textContent='选择单鱼图片后开始识别';$('trace-result').textContent='选择批次后查询记录';$('review-list').replaceChildren();$('review-image').hidden=true;$('review-image').removeAttribute('src');currentEvidence=undefined;evidenceSelection=null;lastClassification=null;currentTrace=null;serverDashboard=null;pendingProjection=[];$('queue-filter').value='';renderQueue();visibleBatches=[];sourceEvents=[];sourceExportBinding=null;transferRecords=[];$('evidence-list').replaceChildren();$('queue-list').replaceChildren();$('monitor-result').textContent='尚未查询';$('incident-list').replaceChildren();$('ledger-job-list').replaceChildren();$('incident-note').value='';$('operations-state').textContent='尚未检查';for(const id of ['device-site','reading-device','catch-sources','cold-sources','cold-forecast','cold-issue-list','transfer-list','source-image-list'])$(id).replaceChildren();$('forecast-detail').textContent='尚未查询';$('transfer-state').textContent='暂无交接信息';$('data-result').textContent='尚未录入';dataEntryLoaded=false;dataEntryRefreshFailed=false;for(const id of ['device-site','reading-device'])delete $(id).dataset.requestedSelection;renderDataEntryGuidance();resetCatchSourceFilters();renderSourceImageDownload();renderBatchPage();}
-async function dropActor(){const previousScope=actor?.scopeHash;actor=null;clearTimeout(timer);clearVisible(true);await transact('identity',s=>s.delete('current'));const keys=await transact('snapshots',s=>s.getAllKeys());for(const key of keys.filter(k=>k.startsWith(previousScope+':')))await transact('snapshots',s=>s.delete(key));}
-async function acceptActor(value){if(!validQueueActor(value))throw new Error('无效会话身份');if(actor&&actor.scopeHash!==value.scopeHash){clearVisible(true);$('filter-site').value=value.mode==='local'?'synthetic-area-A':'';$('filter-species').value='saithe';}actor=value;await loadCollection();$('organization').value=value.organization||'Org1MSP';$('organization').disabled=value.mode!=='local';$('organization').closest('label').hidden=value.mode!=='local';$('connect').textContent=value.mode==='local'?'连接本地会话':'机构账号登录';evidenceSelection=await transact('identity',s=>s.get('evidence:'+actor.scopeHash));if(typeof evidenceSelection!=='object')evidenceSelection=null;currentEvidence=undefined;await transact('identity',s=>s.put(value,'current'));}
+function renderSession(offline=false){
+ const available=validQueueActor(actor);
+ $('session-state').textContent=!available?'请先连接会话':offline?'正在使用本机记录':'已连接会话';
+ for(const id of ['refresh','logout']){
+  const button=$(id);
+  button.dataset.stateDisabled=String(!available);
+  button.disabled=!available||button.hasAttribute('aria-busy');
+ }
+}
+async function dropActor(){const previousScope=actor?.scopeHash;actor=null;renderSession();clearTimeout(timer);clearVisible(true);await transact('identity',s=>s.delete('current'));const keys=await transact('snapshots',s=>s.getAllKeys());for(const key of keys.filter(k=>k.startsWith(previousScope+':')))await transact('snapshots',s=>s.delete(key));}
+async function acceptActor(value){if(!validQueueActor(value))throw new Error('无效会话身份');if(actor&&actor.scopeHash!==value.scopeHash){clearVisible(true);$('filter-site').value=value.mode==='local'?'synthetic-area-A':'';$('filter-species').value='saithe';}actor=value;renderSession();await loadCollection();$('organization').value=value.organization||'Org1MSP';$('organization').disabled=value.mode!=='local';$('organization').closest('label').hidden=value.mode!=='local';$('connect').textContent=value.mode==='local'?'连接本地会话':'机构账号登录';evidenceSelection=await transact('identity',s=>s.get('evidence:'+actor.scopeHash));if(typeof evidenceSelection!=='object')evidenceSelection=null;currentEvidence=undefined;await transact('identity',s=>s.put(value,'current'));}
 async function api(path,options={}){
  const {scopeHash:requestedScope,timeoutMs=8000,signal,...fetchOptions}=options;
  const identityRoute=path.startsWith('/v1/session')||path.startsWith('/v1/auth/')||path==='/v1/me';
@@ -194,6 +203,7 @@ async function refresh({preserveOnError=false}={}){
   const data=await api('/v1/dashboard?'+params,{signal:controller.signal});
   if(!current())return false;
   if(data.tenant!==actor.tenant)throw new Error('服务端租户不匹配');
+  renderSession();
   draw(data);
   await databaseReady;
   if(!current())return false;
@@ -204,6 +214,7 @@ async function refresh({preserveOnError=false}={}){
   traceContext=null;
   renderBatchDisposition();
   if([401,403].includes(error.status)){await dropActor();status('会话已失效，请重新连接。');return false;}
+  renderSession(true);
   if(preserveOnError){status('批次列表未更新，当前页和选择已保留，请恢复连接后重试。');return false;}
   const snapshot=await transact('snapshots',s=>s.get(key));
   if(!current())return false;
@@ -339,8 +350,8 @@ async function enqueueOperation(path,body,file=null,batchId=null){
 }
 submit('batch-form',async()=>{
  const result=await enqueueOperation('/v1/batches',{requestId:crypto.randomUUID(),batchId:$('batch-id').value,speciesId:$('species').value,massGrams:Number($('mass').value),areaCode:$('area').value});
- if(result.queued)return result.received?'批次已同步，工单待更新。':result.duplicate?'此批次已在待同步列表。':'批次待同步。';
- return '批次已登记。';
+ if(result.queued)return result.received?'已收到批次回执，工单关联待更新。':result.duplicate?'本机已有这条待同步的批次，请勿重复提交。':'批次已保存到本机，尚未收到服务端回执。';
+ return '批次已登记，已收到服务端回执。';
 });
 async function traceSelected(id=$('batch-list').value,page='all'){
  if(!id)throw new Error('请先选择批次');
@@ -425,11 +436,12 @@ window.addEventListener('pagehide',()=>{disposed=true;operationsView?.clear();do
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>status('离线静态缓存不可用，当前仍可在线使用。'));
 if('PerformanceObserver' in window){try{new PerformanceObserver(list=>{const entry=list.getEntries().at(-1);$('performance').textContent=`本次页面绘制（LCP）：${Math.round(entry.startTime)} ms，仅代表当前设备与网络。`;}).observe({type:'largest-contentful-paint',buffered:true});}catch{}}
 databaseReady.then(async()=>{
+ renderSession();
  try{const config=await api('/v1/auth/config');if(config.mode!=='local'){$('connect').textContent='机构账号登录';$('organization').closest('label').hidden=true;}}catch{}
  if(await transact('identity',s=>s.get('logoutPending'))){try{await api('/v1/session',{method:'DELETE'});await transact('identity',s=>s.delete('logoutPending'));}catch{}status('已退出，请主动连接会话。');return;}
  const saved=await transact('identity',s=>s.get('current'));
  try{const current=await api('/v1/me');if(saved&&saved.scopeHash!==current.scopeHash)clearVisible(true);await acceptActor(current);await syncQueue();await refresh();await loadData();timer=setTimeout(cycle,15000);}
- catch(error){if([401,403].includes(error.status)){await dropActor();status('请连接本地会话。');return;}if(validQueueActor(saved)){actor=saved;await loadCollection();$('organization').value=saved.organization||'Org1MSP';pendingProjection=scopedItems(await transact('queue',s=>s.getAll()),actor);const snapshot=await transact('snapshots',s=>s.get(snapshotKey()));if(usableSnapshot(snapshot))draw(snapshot.data,true);$('pending').textContent=String(scopedItems(await transact('queue',s=>s.getAll()),actor).length);renderQueue();}else{clearVisible();status('离线身份租期已过，请联网重新认证。');}}
+ catch(error){if([401,403].includes(error.status)){await dropActor();status('请连接本地会话。');return;}if(validQueueActor(saved)){actor=saved;renderSession(true);await loadCollection();$('organization').value=saved.organization||'Org1MSP';pendingProjection=scopedItems(await transact('queue',s=>s.getAll()),actor);const snapshot=await transact('snapshots',s=>s.get(snapshotKey()));if(usableSnapshot(snapshot))draw(snapshot.data,true);$('pending').textContent=String(scopedItems(await transact('queue',s=>s.getAll()),actor).length);renderQueue();}else{clearVisible();status('离线身份租期已过，请联网重新认证。');}}
 });
 
 let reviewItems=[];

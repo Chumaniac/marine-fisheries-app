@@ -8,7 +8,7 @@
     </title>
     <meta name="theme-color" content="#101e2b">
     <link rel="preload" href="/fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=34">
+    <link rel="stylesheet" href="/style.css?v=35">
   </head>
   <body>
     <a class="skip-link" href="#main-content">
@@ -46,14 +46,15 @@
               </option>
             </select>
           </label>
+          <span id="session-state" role="status">正在检查会话</span>
           <div class="actions session-buttons">
           <button id="connect">
             连接本地会话
           </button>
-          <button id="refresh">
+          <button id="refresh" disabled>
             刷新数据
           </button>
-          <button id="logout">
+          <button id="logout" disabled>
             退出并清空缓存
           </button>
           </div>
@@ -893,7 +894,7 @@
         </p>
       </details>
     </main>
-    <script src="/app.js?v=36" defer>
+    <script src="/app.js?v=37" defer>
     </script>
   </body>
 </html>
