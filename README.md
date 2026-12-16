@@ -10,7 +10,7 @@
 
 ## 下载
 
-[Windows x64](https://github.com/Chumaniac/marine-fisheries-app/releases/download/desktop-2026.12.16/Marine-offline-windows-x64.zip) · [Mac（Apple 芯片）](https://github.com/Chumaniac/marine-fisheries-app/releases/download/desktop-2026.12.16/Marine-macos-arm64.zip) · [Linux x64](https://github.com/Chumaniac/marine-fisheries-app/releases/download/desktop-2026.12.16/Marine-offline-linux-x64.tar.gz)
+[Windows x64](https://github.com/Chumaniac/marine-fisheries-app/releases/latest/download/Marine-offline-windows-x64.zip) · [Mac（Apple 芯片）](https://github.com/Chumaniac/marine-fisheries-app/releases/latest/download/Marine-macos-arm64.zip) · [Linux x64](https://github.com/Chumaniac/marine-fisheries-app/releases/latest/download/Marine-offline-linux-x64.tar.gz)
 
 - **Mac 版**可录入实际渔获，断网时先保存，联网后同步。图片识别需自行配置模型。
 - **网页、Windows 和 Linux 演示版**使用模拟数据，可按鱼种查看趋势，调整识别分数门槛，下载待复核清单。
@@ -30,7 +30,7 @@
 
 ## 安装 Mac 版
 
-1. 在[发行页](https://github.com/Chumaniac/marine-fisheries-app/releases/tag/desktop-2026.12.16)下载 `Marine-macos-arm64.zip`，解压后把「澜知海洋」放进「应用程序」。
+1. 在[发行页](https://github.com/Chumaniac/marine-fisheries-app/releases/latest)下载 `Marine-macos-arm64.zip`，解压后把「澜知海洋」放进「应用程序」。
 2. 打开澜知海洋，按[使用说明](docs/user-guide.md)建立第一条采集记录。
 
 安装包没有经过 Apple 公证，系统可能会拦截。可以用发行页的 `SHA256SUMS` 核对下载的文件，或者改为从源码运行。
