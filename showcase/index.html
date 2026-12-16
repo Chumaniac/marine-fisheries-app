@@ -95,9 +95,9 @@
 
     .map{background:var(--map-bg)}
     .map text{font-size:11px;fill:var(--muted)}
-    .m-grid{fill:none;stroke:var(--map-grid);stroke-width:.7}
+
     .m-land{fill:var(--map-land)}
-    .m-current{fill:none;stroke:var(--map-current)}
+
     [data-area]{stroke:var(--map-gap);stroke-width:2;cursor:pointer;transition:stroke .12s ease}
     [data-area]:hover{stroke:var(--muted)}
     [data-area][aria-pressed=true]{stroke:var(--ink);stroke-width:3}
@@ -246,7 +246,7 @@
       .hero h1{font-size:30px;font-weight:650;letter-spacing:-.02em;margin:4px 0}
       .hero .trial-note,.hero .intro{padding:0;background:none;color:inherit;margin:0;opacity:.9}
       .hero .trial-note{font-size:12px;letter-spacing:.14em}
-      .ocean{position:absolute;right:0;top:50%;transform:translateY(-50%);width:52%;z-index:-1;opacity:.85}
+
       #review-link{background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:600}
       #review-link:hover{background:var(--hover)}
       #review-link:focus-visible{outline:3px solid currentColor;outline-offset:4px}
@@ -272,7 +272,7 @@
       .metrics .metric{padding:14px}
       .hero:not([hidden]){padding:20px;gap:12px;flex-wrap:wrap;margin-bottom:16px}
       .hero h1{font-size:24px}
-      .ocean{width:70%;right:-12%;opacity:.5}
+
       .hero .intro{display:none}
       .toolbar{gap:10px}
       .controls[role=group]{display:flex}
@@ -286,31 +286,41 @@
     @media(max-width:500px){
       .hero:not([hidden]){justify-content:space-between;padding:16px;gap:8px}
       .hero h1{font-size:21px}
-      .ocean{opacity:.26}
+
     }
-  
+
     @media screen {
       .hero:not([hidden]){min-height:160px;border-radius:16px;gap:32px}
-      .ocean{right:-3%;opacity:.72}
+
       .hero .intro{max-width:28em;line-height:1.7}
+      .vessel{position:absolute;right:4%;width:220px;height:auto;filter:drop-shadow(0 9px 8px color-mix(in srgb,black 22%,transparent))}
+      .hero:not([hidden]){padding-right:265px;background:linear-gradient(108deg,color-mix(in srgb,var(--ink) 65%,var(--accent)),var(--accent))}
+      #review-link{white-space:nowrap}
+      main .panel,.metrics{border:0;box-shadow:0 4px 22px color-mix(in srgb,var(--ink) 4%,transparent)}
+      .panel-head{border-bottom:0;margin-bottom:0}
       .metric .label svg{margin-left:auto;color:var(--accent);flex-shrink:0}
       .metric .value{letter-spacing:-.025em}
       .metric .unit{letter-spacing:normal}
       .metrics .metric{border:0;border-radius:0;box-shadow:none;background:transparent}
       .metrics{background:var(--surface);border:1px solid var(--line);border-radius:16px;gap:0;overflow:hidden}
-      .metrics .metric+.metric{border-left:1px solid var(--line)}
+
       .catch-area{fill:var(--accent);opacity:.09}
       .panel-head h2{letter-spacing:.02em}
       #inspect-readout{font-variant-numeric:tabular-nums}
     }
     @media screen and (max-width:900px) {
-      .metrics .metric:nth-child(odd){border-left:0}
-      .metrics .metric:nth-child(n+3){border-top:1px solid var(--line)}
+
+
       .hero:not([hidden]){min-height:116px;gap:12px}
       .hero .intro{max-width:22em}
+      .hero:not([hidden]){padding-right:158px}
+      .vessel{width:152px;right:1%}
     }
     @media screen and (max-width:600px) {
-      .ocean{opacity:.28}
+
+      .hero:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;padding:18px 16px;gap:10px}
+      .vessel{width:44%;max-width:184px;right:1%;top:50%;transform:translateY(-50%)}
+      .hero h1{font-size:clamp(18px,5vw,23px);margin-bottom:0}
       .metric .label svg{width:16px}
       .metrics .metric{padding:16px 12px}
       .metric .label{font-size:12px;gap:4px}
@@ -331,17 +341,7 @@
 <main id="main">
   <section class="hero">
     <div><p class="trial-note">模拟数据</p><h1>海上观测记录</h1><p class="intro">选择鱼群，查看过去 90 分钟的渔获和未来 1 小时的预测。</p></div>
-    <svg class="ocean" viewBox="0 0 500 160" fill="none" aria-hidden="true">
-      <g stroke="currentColor" opacity=".42">
-        <path id="swell" d="M-5 80C130 94 120 7 235 44S390 190 525 36"/>
-        <use href="#swell" y="-96"/><use href="#swell" y="-88"/><use href="#swell" y="-80"/><use href="#swell" y="-72"/><use href="#swell" y="-64"/><use href="#swell" y="-56"/><use href="#swell" y="-48"/><use href="#swell" y="-40"/><use href="#swell" y="-32"/><use href="#swell" y="-24"/><use href="#swell" y="-16"/><use href="#swell" y="-8"/><use href="#swell" y="8"/><use href="#swell" y="16"/><use href="#swell" y="24"/><use href="#swell" y="32"/><use href="#swell" y="40"/><use href="#swell" y="48"/><use href="#swell" y="56"/><use href="#swell" y="64"/><use href="#swell" y="72"/><use href="#swell" y="80"/><use href="#swell" y="88"/><use href="#swell" y="96"/><use href="#swell" y="104"/><use href="#swell" y="112"/><use href="#swell" y="120"/><use href="#swell" y="128"/>
-      </g>
-      <g transform="translate(285 80)" stroke="currentColor">
-        <circle r="66" stroke-dasharray="1 4"/><circle r="48"/><circle r="31" stroke-dasharray="3 4"/>
-        <path d="M0 -74V-38M0 38V74M-74 0H-38M38 0H74"/>
-        <path d="M-17 15L9 -22L16 22L0 9Z" fill="currentColor"/>
-      </g>
-    </svg>
+    <img class="vessel" src="./vessel.webp" width="240" height="192" alt="">
     <a href="#review" id="review-link">查看待复核样本</a>
   </section>
   <p id="page-error" class="status weak" role="alert" hidden>页面出错了，刷新后再试。</p>
@@ -374,10 +374,10 @@
         <div class="panel-head"><div><h2>海区轨迹分布</h2><div class="caption">点选海区查看轨迹数和占比。位置仅作示意。</div></div></div>
         <div class="map"><svg viewBox="0 0 460 285" role="group" aria-label="海区网格 A 到 F 的观测分布">
           <title>示意网格。点击海区，或聚焦后按回车选择</title>
-          <defs><pattern id="mapGrid" width="30" height="30" patternUnits="userSpaceOnUse"><path class="m-grid" d="M30 0H0V30"/></pattern></defs>
-          <rect width="460" height="285" fill="url(#mapGrid)"/>
-          <path class="m-land" d="M0 0H126Q85 56 134 94T78 174T52 285H0Z"/>
-          <g class="m-current"><path d="M165 -20Q101 64 186 112T132 305"/><path d="M195 -20Q131 64 216 112T162 305"/><path d="M225 -20Q161 64 246 112T192 305"/><path d="M255 -20Q191 64 276 112T222 305"/><path d="M285 -20Q221 64 306 112T252 305"/></g>
+          <path fill="var(--map-current)" opacity=".17" d="M0 0H210C114 58 211 84 186 136S77 167 93 218L144 285H0Z"/>
+          <path fill="var(--map-current)" opacity=".32" d="M0 0H171C89 62 204 85 158 141S29 160 109 285H0Z"/>
+          <path class="m-land" d="M0 0H136C118 32 89 44 112 74L139 104Q143 133 95 143T54 191L78 230Q96 258 63 285H0Z"/>
+          <path class="m-land" d="M125 188Q140 156 155 175T140 205Q119 209 125 188ZM152 213q15-11 14 2t-14-2Z"/>
           <g>
             <rect class="ramp-1" x="220" y="72" width="56" height="48" rx="4" data-area="A" role="button" tabindex="0" aria-pressed="true" aria-label="海区 A"/>
             <rect class="ramp-3" x="281" y="72" width="56" height="48" rx="4" data-area="B" role="button" tabindex="0" aria-pressed="false" aria-label="海区 B"/>
