@@ -17,3 +17,14 @@ test('new sites trigger explicit review while unsaved input remains owned and in
  assert.notEqual(after,inputMetadataKey([],[],[{...site,dataSource:'field'}]));
  assert.notEqual(after,inputMetadataKey([],[],[{...site,longitude:121}]));
 });
+
+test('late receipt from before review cannot clear input kept for a new revision',()=>{
+ const g=createCollectionInputGuard();
+ g.touch('catch-form',a);
+ const sent=g.ticket('catch-form');
+ const next={...a,revision:2};
+ g.requireReview();g.ack(next);g.saved('catch-form',sent);
+ assert.deepEqual(g.state(next).forms,['catch-form']);
+ g.saved('catch-form',g.ticket('catch-form'));
+ assert.equal(g.state(next).dirty,0);
+});

@@ -673,6 +673,9 @@ function renderCollectionInputGuard(){
  const signature=JSON.stringify([value,inputReviewBusy,mode==='offline',Boolean(currentCollection()?.readOnly)]);if(root.dataset.inputState===signature)return;root.dataset.inputState=signature;
  $('collection-input-title').textContent=value.changed?'先核对当前工单与来源':'当前录入尚未提交';
  const owner=value.owner?.orderId?'工单 '+value.owner.orderId+' · 版本 '+value.owner.revision:'未绑定工单的录入';
+ const labels={'collection-form':'工单','environment-form':'环境记录','catch-form':'渔获记录','batch-form':'批次',sources:'来源'};
+ const pending=value.forms.map(form=>labels[form]).join('、');
+ $('collection-input-title').textContent+=pending?' · '+pending:'';
  $('collection-input-status').textContent=inputReviewBusy?'正在核对当前工单与来源，原文本和数量仍保留…':value.changed?(value.owner?.orderId&&value.owner.orderId!==value.current?.orderId?'原输入仍属于'+owner+'。请返回原工单继续，或明确放弃输入后重新填写。':'原输入仍属于'+owner+'。当前工单或来源信息已变化；核对后保留文本，重新选择所需来源再提交。'):'这些输入属于'+owner+'。切换前可以继续处理，或明确放弃这些未提交输入。';
  $('collection-input-review').textContent=value.owner?.orderId===null&&value.current?.orderId?'将未绑定输入用于当前工单，并重选来源':'核对最新信息，保留文本并重选来源';$('collection-input-review').hidden=!value.changed;collectionButton('collection-input-review',Boolean(value.owner?.orderId&&value.owner.orderId!==value.current?.orderId)||inputReviewBusy||mode==='offline'||!validQueueActor(actor)||Boolean(currentCollection()?.readOnly));collectionButton('collection-input-discard',inputReviewBusy);
 }
@@ -693,7 +696,7 @@ document.addEventListener('input',watchCollectionInput,true);window.addEventList
 action('collection-input-discard',async()=>{if(window.confirm('放弃当前表单中尚未提交的输入？已保存的队列和回执保持。'))clearCollectionInputs();});
 action('collection-input-review',async()=>{
  const epoch=++inputReviewEpoch,scope=actor?.scopeHash,id=currentCollection()?.id,version=collectionInputs.version;inputReviewBusy=true;lockCollectionInputs(true);renderCollectionInputGuard();
- try{const loaded=await loadData(0,true);if(!loaded||actor?.scopeHash!==scope||currentCollection()?.id!==id||collectionInputs.version!==version||currentCollection()?.readOnly)throw Error('当前工单或输入已变化，原文本保留，请重新核对。');for(const name of ['catch-sources','collection-sources'])for(const option of $(name).options)option.selected=false;collectionInputs.saved('sources',collectionInputs.ticket('sources'));collectionInputs.ack(collectionInputContext(),true);status('已核对当前工单；文本与数量保留，请重新选择来源后提交。');}
+ try{const loaded=await loadData(0,true);if(!loaded||actor?.scopeHash!==scope||currentCollection()?.id!==id||collectionInputs.version!==version||currentCollection()?.readOnly)throw Error('当前工单或输入已变化，原文本保留，请重新核对。');collectionInputs.ack(collectionInputContext(),true);for(const name of ['catch-sources','collection-sources'])for(const option of $(name).options)option.selected=false;collectionInputs.saved('sources',collectionInputs.ticket('sources'));status('已核对当前工单；文本与数量保留，请重新选择来源后提交。');}
  finally{if(epoch===inputReviewEpoch){inputReviewBusy=false;lockCollectionInputs(false);renderCollectionInputGuard();}}
 });
 async function saveCollection(){

@@ -83,9 +83,12 @@ for(const raw of ['bad','null','x'.repeat(2049),JSON.stringify({...saved,ids:['f
 // Exercise the same fixed register and pure functions used by the single-file page.
 const sheetCode=script.slice(script.indexOf('  const slips=['),script.indexOf('  const corrections=[];'));
 const csvCode=script.match(/function csvLine[\s\S]*?\n  }/)[0];
-const {slips,auditSheet,sheetSelection,sheetCSV,csvLine}=Function(
-  csvCode+'\n'+sheetCode+'\nreturn {slips,auditSheet,sheetSelection,sheetCSV,csvLine};'
+const {readCorrections,slips,auditSheet,sheetSelection,sheetCSV,csvLine}=Function(
+  csvCode+'\n'+sheetCode+'\nreturn {readCorrections,slips,auditSheet,sheetSelection,sheetCSV,csvLine};'
 )();
+assert.deepEqual(readCorrections('[7,3]'),[7,3]);
+for(const invalid of ['[7,7]','["3"]','{}','null','[2]','[1,3,7]','[', ' '.repeat(140)+'[3]'])assert.deepEqual(readCorrections(invalid),[]);
+assert.deepEqual(sheetSelection(auditSheet(slips,[7,3]),'fixed').map(row=>row.line),[3,7]);
 const lines=(rows,filter)=>sheetSelection(rows,filter).map(row=>row.line);
 const original=auditSheet(slips,[]);
 assert.deepEqual(lines(original,'all'),[2,3,4,5,6,7,8]);

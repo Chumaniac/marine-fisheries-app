@@ -11,7 +11,10 @@ export function createCollectionInputGuard(){
   saved(form,ticket){if(ticket===undefined||dirty.get(form)!==ticket)return;dirty.delete(form);if(!dirty.size){owner=null;review=false;}},
   requireReview(){if(dirty.size)review=true;},
   assert(context){if(state(context).changed)throw Error('输入仍属于先前的工单或来源版本，请先核对当前工单再提交。');},
-  ack(context,bindUnassigned=false){if(owner&&owner.scopeHash!==context?.scopeHash)throw Error('账户已变化，不能重新绑定原账户的输入。');if(owner&&owner.orderId!==(context?.orderId??null)&&!(bindUnassigned&&owner.orderId===null))throw Error('输入属于另一份工单，请返回原工单或明确放弃后重新填写。');if(dirty.size){owner=copy(context);review=false;sequence++;}},
+  ack(context,bindUnassigned=false){if(owner&&owner.scopeHash!==context?.scopeHash)throw Error('账户已变化，不能重新绑定原账户的输入。');if(owner&&owner.orderId!==(context?.orderId??null)&&!(bindUnassigned&&owner.orderId===null))throw Error('输入属于另一份工单，请返回原工单或明确放弃后重新填写。');if(dirty.size){owner=copy(context);review=false;
+   // A receipt from before review belongs to the former revision.
+   for(const form of dirty.keys())dirty.set(form,++sequence);
+  }},
   clear(){owner=null;review=false;dirty.clear();sequence++;},
  };
 }
