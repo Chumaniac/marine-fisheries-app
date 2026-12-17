@@ -122,3 +122,14 @@ assert.equal(csvLine(['甲,乙','"原单"','第一行\n第二行',null,0]),'"甲
 assert.match(body,/href="#handover" aria-keyshortcuts="4"/);
 assert.match(body,/id="handover" data-showcase="handover"/);
 console.log('showcase checks passed, including handover corrections, undo and filtered CSV');
+
+const trendRows = Function('return ' + script.match(/function trendRows[\s\S]*?\n  }/)[0])();
+const catchChange = Function('return ' + script.match(/function catchChange[\s\S]*?\n  }/)[0])();
+for(const item of series){
+  const offline=trendRows(item,true), online=trendRows(item,false);
+  assert.deepEqual(offline,online.slice(0,7));
+  assert.ok(offline.every(([minutes,,type])=>minutes<=0 && type==='历史'));
+  assert.equal(online.length,11);
+  for(const [i,row] of online.entries())assert.equal(catchChange(item,i).value,row[1]);
+  assert.equal(catchChange(item,6).delta,Math.round(item.history[6]*10)-Math.round(item.history[0]*10));
+}

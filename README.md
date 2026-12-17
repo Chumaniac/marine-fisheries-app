@@ -8,6 +8,8 @@
 
 **[查看渔获趋势](https://chumaniac.github.io/marine-fisheries-app/)** · **[试一试交班检查](https://chumaniac.github.io/marine-fisheries-app/#handover)**
 
+在网页示例中，拖动曲线下方的时间条即可对比三种鱼。点「查看最高点」定位到过去 90 分钟内的最高观测值。模拟离线时，曲线、表格和下载文件都只保留历史观测。
+
 ## 下载
 
 [Windows x64](https://github.com/Chumaniac/marine-fisheries-app/releases/latest/download/Marine-offline-windows-x64.zip) · [Mac（Apple 芯片）](https://github.com/Chumaniac/marine-fisheries-app/releases/latest/download/Marine-macos-arm64.zip) · [Linux x64](https://github.com/Chumaniac/marine-fisheries-app/releases/latest/download/Marine-offline-linux-x64.tar.gz)

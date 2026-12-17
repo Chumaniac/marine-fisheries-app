@@ -292,12 +292,18 @@
     }
 
     @media screen {
-      .hero:not([hidden]){min-height:160px;border-radius:16px;gap:32px}
+      .hero:not([hidden]){min-height:144px;border-radius:18px;gap:32px}
 
       .hero .intro{max-width:28em;line-height:1.7}
-      .vessel{position:absolute;right:4%;width:220px;height:auto;filter:drop-shadow(0 9px 8px color-mix(in srgb,black 22%,transparent))}
-      .hero:not([hidden]){padding-right:265px;background:linear-gradient(108deg,color-mix(in srgb,var(--ink) 65%,var(--accent)),var(--accent))}
-      #review-link{white-space:nowrap}
+      .vessel{position:absolute;right:4%;width:184px;height:auto;filter:drop-shadow(0 9px 8px color-mix(in srgb,black 10%,transparent))}
+      .hero:not([hidden]){padding-right:265px;background:color-mix(in srgb,var(--surface) 50%,var(--hover));color:var(--ink)}
+      #review-link{white-space:nowrap;background:var(--ink);color:var(--surface);padding:12px 20px}
+      #review-link:hover{background:var(--accent);color:var(--on-accent)}
+      .hero .trial-note{letter-spacing:.04em;color:var(--accent);font-weight:600}
+      .hero .intro{color:var(--muted);font-size:14px}
+      .hero h1{font-size:clamp(26px,3vw,36px);font-weight:600;letter-spacing:-.02em}
+      .metrics{font-variant-numeric:tabular-nums}
+      .metric .label svg{opacity:.65}
       main .panel,.metrics{border:0;box-shadow:0 4px 22px color-mix(in srgb,var(--ink) 4%,transparent)}
       .panel-head{border-bottom:0;margin-bottom:0}
       .metric .label svg{margin-left:auto;color:var(--accent);flex-shrink:0}
@@ -371,6 +377,29 @@
     @media screen and (max-width:360px){
       header .view-navigation a{padding:0;font-size:12px}
     }
+      #trend-legend[hidden]{display:none}
+    .compare-shoals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 24px 12px}
+    .compare-shoals button{display:grid;grid-template-columns:1fr auto;gap:6px;text-align:left;align-items:baseline;background:var(--surface-2);border:1px solid transparent;border-radius:12px;color:var(--ink);padding:12px 16px;font-size:13px;white-space:normal}
+    .compare-shoals button[aria-pressed=true]{background:var(--hover);border-color:var(--accent);color:var(--accent)}
+    .compare-shoals button:hover{border-color:var(--accent)}
+    .compare-shoals strong{font-size:20px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+    .compare-shoals small{grid-column:1/-1;font-size:12px;color:var(--muted);font-weight:400}
+    .catch-note{padding:20px 24px 24px}
+    .catch-note h3{font-size:15px;margin:0}
+    .catch-note p{color:var(--muted);font-size:14px;line-height:1.65;margin:8px 0 16px}
+    .catch-note button{margin:0 8px 4px 0;min-height:44px;color:var(--accent);background:var(--surface-2);border:0}
+    .catch-note button:hover{background:var(--hover)}
+    @media(max-width:1040px){
+      .compare-shoals button{grid-template-columns:1fr;padding:10px 12px}
+    }
+    @media(max-width:650px){
+      .compare-shoals{margin:0 16px 12px;gap:6px}
+      .compare-shoals button{padding:10px 8px;gap:4px;line-height:1.4}
+      .compare-shoals small{font-size:11px}
+      .catch-note{padding:16px}
+      .hero:not([hidden]){padding-right:40%}
+      .hero .vessel{max-width:42%}
+    }
   </style>
 </head>
 <body>
@@ -386,7 +415,7 @@
 </header>
 <main id="main">
   <section class="hero">
-    <div><p class="trial-note">模拟数据</p><h1>海上观测记录</h1><p class="intro">选择鱼群，查看过去 90 分钟的渔获和未来 1 小时的预测。</p></div>
+    <div><p class="trial-note">模拟数据</p><h1>渔获观测</h1><p class="intro">在曲线上选择时间，对比三种鱼的每小时渔获量。</p></div>
     <img class="vessel" src="./vessel.webp" width="240" height="192" alt="">
     <a href="#review" id="review-link">查看待复核样本</a>
   </section>
@@ -408,12 +437,17 @@
     <div class="grid">
       <section class="panel">
         <div class="panel-head"><div><h2>每小时渔获量</h2><div class="caption">按相同作业条件折算，单位为公斤。</div></div><output id="inspect-readout" for="inspect" role="status"></output></div>
+        <div class="compare-shoals" role="group" aria-label="对比同一时间的每小时渔获量，选择鱼种查看曲线">
+          <button type="button" data-fish="0" aria-pressed="true"><span>鱼种 A</span><strong></strong><small></small></button>
+          <button type="button" data-fish="1" aria-pressed="false"><span>鱼种 B</span><strong></strong><small></small></button>
+          <button type="button" data-fish="2" aria-pressed="false"><span>鱼种 C</span><strong></strong><small></small></button>
+        </div>
         <div class="chart-wrap"><svg id="trend" viewBox="0 0 680 300" role="img" aria-label="每小时渔获量的历史与预测曲线" aria-describedby="observation-summary"></svg></div>
-        <div class="legend"><span><i class="swatch"></i>历史</span><span><i class="swatch pred"></i>预测</span><span><i class="swatch band"></i>预测范围</span></div>
+        <div class="legend" id="trend-legend"><span><i class="swatch"></i>历史</span><span><i class="swatch pred"></i>预测</span><span><i class="swatch band"></i>预测范围</span></div>
         <div class="inspect"><label for="inspect">选择时间</label><div class="time-controls"><button id="earlier" type="button" aria-label="前 15 分钟">←</button><input id="inspect" type="range" min="0" max="10" step="1" value="6"><button id="later" type="button" aria-label="后 15 分钟">→</button></div></div>
         <div class="panel-body">
           <button type="button" id="export-trend"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>下载渔情表（CSV）</button>
-          <details><summary>查看趋势数据表</summary><div class="table-scroll"><table><caption class="sr-only">曲线对应的数值</caption><thead><tr><th>相对时间</th><th>CPUE</th><th>类型</th><th>范围下限</th><th>范围上限</th></tr></thead><tbody id="chart-data"></tbody></table></div></details>
+          <details><summary>查看趋势数据表</summary><div class="table-scroll"><table><caption class="sr-only">曲线对应的数值</caption><thead><tr><th>相对时间</th><th>公斤 / 小时</th><th>类型</th><th>范围下限</th><th>范围上限</th></tr></thead><tbody id="chart-data"></tbody></table></div></details>
         </div>
       </section>
       <section class="panel">
@@ -438,6 +472,9 @@
           <text id="map-values" x="220" y="240">A 128 · B 82 · C 46 · D 61 · E 104 · F 32</text>
         </svg></div>
         <div class="map-detail" id="area-detail" role="status">选定区域 A</div>
+        <section class="catch-note" aria-labelledby="change-title"><h3 id="change-title">过去 90 分钟</h3><p id="change-summary"></p>
+          <button type="button" id="jump-peak">查看最高点</button><button type="button" id="jump-current">回到最近观测</button>
+        </section>
       </section>
     </div>
   </div>
@@ -528,28 +565,42 @@
   ];
   // Eleven points share one geometry: the chart, the scrubber, a click on the chart and the table.
   const left=53, right=639, upper=28, lower=241;
-  const x=i=>left+(right-left)*i/10, y=v=>lower-v/24*(lower-upper);
+  const x=i=>left+(right-left)*i/(mode==='offline'?6:10), y=v=>lower-v/24*(lower-upper);
   let currentRows=[];
-  // At most one SVG group and one table body per bundled example.
+  // One chart and table per species and availability state (six at most).
+  function trendRows(item,offline) {
+    const rows=item.history.map((value,i)=>[(i-6)*15,value,'历史','','']);
+    if(!offline)item.forecast.slice(1).forEach((value,i)=>rows.push([(i+1)*15,value,'预测',
+      Math.max(0,value-(item.point-item.lower)).toFixed(1),(value+item.upper-item.point).toFixed(1)]));
+    return rows;
+  }
+  function catchChange(item,index) {
+    const value=index<=6?item.history[index]:item.forecast[index-6];
+    const base=index===6?item.history[0]:item.history[6];
+    const delta=Math.round(value*10)-Math.round(base*10);
+    return {value,delta};
+  }
   const views=[];
-  function buildView(item) {
+  function buildView(item,offline) {
     const path=(values,offset)=>values.map((v,i)=>`${i?'L':'M'}${x(i+offset).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
     const low=item.forecast.map(v=>Math.max(0,v-(item.point-item.lower))), high=item.forecast.map(v=>v+(item.upper-item.point));
     let markup='';
     [0,6,12,18,24].forEach(v=>{markup+=`<line class="c-grid" x1="${left}" y1="${y(v)}" x2="${right}" y2="${y(v)}"/><text x="38" y="${y(v)+4}" text-anchor="end">${v}</text>`;});
-    markup+=`<rect class="c-zone" x="${x(6)}" y="${upper}" width="${right-x(6)}" height="${lower-upper}"/>`;
-    markup+=`<path class="c-band" d="${path(high,6)} ${low.map((v,i)=>`L${x(i+6)},${y(v)}`).reverse().join(' ')} Z"/>`;
-    markup+=`<line class="c-start" x1="${x(6)}" y1="${upper}" x2="${x(6)}" y2="${lower}"/><text x="${x(6)+8}" y="20">预测起点</text>`;
+    if(!offline){
+      markup+=`<rect class="c-zone" x="${x(6)}" y="${upper}" width="${right-x(6)}" height="${lower-upper}"/>`;
+      markup+=`<path class="c-band" d="${path(high,6)} ${low.map((v,i)=>`L${x(i+6)},${y(v)}`).reverse().join(' ')} Z"/>`;
+      markup+=`<line class="c-start" x1="${x(6)}" y1="${upper}" x2="${x(6)}" y2="${lower}"/><text x="${x(6)+8}" y="20">预测起点</text>`;
+      markup+=`<path class="c-forecast" d="${path(item.forecast,6)}"/>`;
+    }
     markup+=`<path class="catch-area" d="${path(item.history,0)} L${x(6)},${lower} H${left} Z"/>`;
-    markup+=`<path class="c-history" d="${path(item.history,0)}"/><path class="c-forecast" d="${path(item.forecast,6)}"/>`;
+    markup+=`<path class="c-history" d="${path(item.history,0)}"/>`;
     item.history.forEach((v,i)=>{markup+=`<circle class="c-history-point" cx="${x(i)}" cy="${y(v)}" r="3.5"/>`;});
-    item.forecast.slice(1).forEach((v,i)=>{markup+=`<circle class="c-forecast-point" cx="${x(i+7)}" cy="${y(v)}" r="3.5"/>`;});
-    [[0,'−90 min'],[3,'−45 min'],[6,'现在'],[8,'+30 min'],[10,'+60 min']].forEach(([i,label])=>{markup+=`<text x="${x(i)}" y="270" text-anchor="middle">${label}</text>`;});
+    if(!offline)item.forecast.slice(1).forEach((v,i)=>{markup+=`<circle class="c-forecast-point" cx="${x(i+7)}" cy="${y(v)}" r="3.5"/>`;});
+    [[0,'−90 min'],[3,'−45 min'],[6,offline?'最后观测':'现在'],[8,'+30 min'],[10,'+60 min']].filter(([i])=>!offline||i<=6).forEach(([i,label])=>{markup+=`<text x="${x(i)}" y="270" text-anchor="middle">${label}</text>`;});
     markup+=`<line id="trend-cursor" class="c-cursor" y1="${upper}" y2="${lower}"/><circle id="trend-marker" class="c-marker" r="6"/>`;
     const plot=document.createElementNS('http://www.w3.org/2000/svg','g');
     plot.innerHTML=markup;
-    const rows=item.history.map((v,i)=>[(i-6)*15,v,'历史','','']);
-    item.forecast.slice(1).forEach((v,i)=>rows.push([(i+1)*15,v,'预测',low[i+1].toFixed(1),high[i+1].toFixed(1)]));
+    const rows=trendRows(item,offline);
     const cells=rows.map(([minute,...values])=>{
       const row=document.createElement('tr');
       for(const v of [minute+' min',...values])row.insertCell().textContent=v===''?'—':v;
@@ -565,32 +616,62 @@
     ]);
   };
   function drawChart(index) {
-    const item=series[index];byId('observation-summary').textContent=byId('species').selectedOptions[0].textContent+' · 过去 90 分钟的观测与未来 1 小时的预测';
-    const {plot,rows,cells}=views[index]??=buildView(item);
+    const item=series[index], offline=mode==='offline';
+    const label=byId('species').selectedOptions[0].textContent;
+    byId('observation-summary').textContent=label+(offline?' · 仅显示已保存的 90 分钟观测':' · 过去 90 分钟的观测与未来 1 小时的预测');
+    const {plot,rows,cells}=views[index+(offline?series.length:0)]??=buildView(item,offline);
+    byId('inspect').max=String(rows.length-1);
     byId('trend').replaceChildren(plot);
+    byId('trend').setAttribute('aria-label',label+(offline?'已保存的每小时渔获量':'每小时渔获量的历史与预测曲线'));
+    byId('trend-legend').hidden=offline;
     byId('chart-data').replaceChildren(...cells);
-    byId('point').innerHTML=`${item.point} <span class="unit">公斤 / 小时</span>`;
-    byId('interval').textContent=`预测范围 ${item.lower}–${item.upper}`;
+    byId('point').innerHTML=offline?'—':`${item.point} <span class="unit">公斤 / 小时</span>`;
+    byId('interval').textContent=offline?'离线时暂停预测':`预测范围 ${item.lower}–${item.upper}`;
+    const peak=Math.max(...item.history), ago=(6-item.history.indexOf(peak))*15;
+    byId('change-summary').textContent=label+' 在'+(ago?ago+' 分钟前':'最后一次观测时')+'达到最高值，每小时 '+peak.toFixed(1)+' 公斤。';
     byId('observations').innerHTML=`${item.count} <span class="unit">条</span>`;
     currentRows=rows;renderInspect();renderArea();
   }
   function renderInspect() {
     const index=Number(byId('inspect').value), row=currentRows[index];if(!row)return;
     const [minute,value,kind,low,high]=row, when=minute===0?'现在':(minute>0?'+':'−')+Math.abs(minute)+' min';
-    byId('inspect-readout').textContent=`${minute===0?'当前观测':when+' · '+kind} · 每小时 ${value} 公斤`+(low===''?'':` · 范围 ${low}–${high}`);
+    byId('inspect-readout').textContent=`${minute===0?(mode==='offline'?'最后观测':'当前观测'):when+' · '+kind} · 每小时 ${value} 公斤`+(low===''?'':` · 范围 ${low}–${high}`);
     byId('inspect-readout').toggleAttribute('data-forecast',minute>0);
     byId('inspect').setAttribute('aria-valuetext',byId('inspect-readout').textContent);
+    for(const button of fishButtons){
+      const id=Number(button.dataset.fish);
+      const {value,delta}=catchChange(series[id],index);
+      const suffix=index===6?'较起点':'较最近观测';
+      button.setAttribute('aria-pressed',String(id===byId('species').selectedIndex));
+      button.querySelector('strong').textContent=value.toFixed(1);
+      button.querySelector('small').textContent=suffix+(delta===0?' 持平':(delta>0?' +':' −')+(Math.abs(delta)/10).toFixed(1));
+    }
     byId('earlier').disabled=index===0;
     byId('later').disabled=index===currentRows.length-1;
     byId('trend-cursor').setAttribute('x1',x(index));byId('trend-cursor').setAttribute('x2',x(index));
     byId('trend-marker').setAttribute('cx',x(index));byId('trend-marker').setAttribute('cy',y(value));
   }
+  const fishButtons=document.querySelectorAll('[data-fish]');
+  for(const button of fishButtons)button.onclick=()=>{
+    byId('species').value=button.dataset.fish;
+    drawChart(Number(button.dataset.fish));
+  };
+  function seek(index) {
+    byId('inspect').value=String(index);
+    renderInspect();
+    byId('inspect').focus();
+  }
+  byId('jump-current').onclick=()=>seek(6);
+  byId('jump-peak').onclick=()=>{
+    const values=series[byId('species').selectedIndex].history;
+    seek(values.indexOf(Math.max(...values)));
+  };
   byId('inspect').addEventListener('input',renderInspect);
   byId('earlier').onclick=()=>{byId('inspect').stepDown();renderInspect();};
   byId('later').onclick=()=>{byId('inspect').stepUp();renderInspect();};
   byId('trend').addEventListener('click',event=>{
     const box=byId('trend').getBoundingClientRect(), position=(event.clientX-box.left)/box.width*680;
-    byId('inspect').value=String(Math.max(0,Math.min(10,Math.round((position-left)/(right-left)*10))));renderInspect();
+    byId('inspect').value=String(Math.max(0,Math.min(currentRows.length-1,Math.round((position-left)/(right-left)*(currentRows.length-1)))));renderInspect();
   });
   // Each area takes a fixed share of the selected species' count; choosing one changes no data.
   const areaShare={A:1,B:.64,C:.36,D:.48,E:.81,F:.25};let area='A';
@@ -609,7 +690,7 @@
   byId('species').addEventListener('change',event=>drawChart(Number(event.target.value)));
   let mode='online', traceStep=0;
   const states={online:{label:'正常：',text:'显示最新数据。',freshness:'在线',detail:'数据时间：2026-10-09 10:00'},weak:{label:'弱网：',text:'只保留概要和趋势。',freshness:'弱网',detail:'数据时间：2026-10-09 10:00'},offline:{label:'离线：',text:'显示最后一次保存的数据，预测已失效。',freshness:'离线',detail:'最后保存：2026-10-09 10:00'}};
-  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{mode=button.dataset.mode;document.querySelectorAll('[data-mode]').forEach(other=>other.setAttribute('aria-pressed',String(other===button)));const state=states[mode];byId('network-status').className=`status ${mode}`;byId('network-status').replaceChildren();const strong=document.createElement('strong');strong.textContent=state.label;byId('network-status').append(strong,document.createTextNode(state.text));byId('freshness').textContent=state.freshness;byId('freshness-detail').textContent=state.detail;renderTrace();}));
+  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{mode=button.dataset.mode;document.querySelectorAll('[data-mode]').forEach(other=>other.setAttribute('aria-pressed',String(other===button)));const state=states[mode];byId('network-status').className=`status ${mode}`;byId('network-status').replaceChildren();const strong=document.createElement('strong');strong.textContent=state.label;byId('network-status').append(strong,document.createTextNode(state.text));byId('freshness').textContent=state.freshness;byId('freshness-detail').textContent=state.detail;drawChart(byId('species').selectedIndex);renderTrace();}));
   // All fields come from the fixed example datasets, never from uploaded user input.
   function csvLine(fields){
     return fields.map(value=>{
