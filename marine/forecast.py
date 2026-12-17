@@ -9,9 +9,23 @@ FEATURES = ["observationCount", "temperatureC", "salinityPsu", "turbidityNtu", "
 
 def vector(data):
     result = np.array([data[k] for k in FEATURES], dtype=float)
-    if not np.isfinite(result).all():
+    if result.ndim != 1 or not np.isfinite(result).all():
         raise ValueError("Finite features are required")
     return result
+
+
+def _feature_matrix(rows):
+    matrix = np.array([[row["features"][key] for key in FEATURES] for row in rows], dtype=float)
+    if matrix.ndim != 2 or not np.isfinite(matrix).all():
+        raise ValueError("Finite features are required")
+    return matrix
+
+
+def _cpue_labels(rows):
+    values = np.array([row["cpue"] for row in rows], dtype=float)
+    if values.ndim != 1 or not np.isfinite(values).all() or np.any(values < 0):
+        raise ValueError("Invalid CPUE labels")
+    return values
 
 
 class WeightedRegression:
@@ -35,13 +49,17 @@ class WeightedRegression:
         ]
         if len(training) < 15:
             raise ValueError("Insufficient purged training data")
-        raw = np.stack([vector(r["features"]) for r in training])
-        self.mean = raw.mean(0)
-        self.scale = np.maximum(raw.std(0), 1e-6)
-        x = np.column_stack([np.ones(len(raw)), (raw - self.mean) / self.scale])
-        y = np.log1p([r["cpue"] for r in training])
-        if not np.isfinite(y).all() or any(r["cpue"] < 0 for r in training):
-            raise ValueError("Invalid CPUE labels")
+        y = np.log1p(_cpue_labels(training))
+        calibration_targets = np.log1p(_cpue_labels(calibration))
+        raw = _feature_matrix(training)
+        holdout = _feature_matrix(calibration)
+        mean = raw.mean(0)
+        scale = np.maximum(raw.std(0), 1e-6)
+
+        def design_matrix(features):
+            return np.column_stack([np.ones(len(features)), (features - mean) / scale])
+
+        x = design_matrix(raw)
         base = np.array(
             [
                 min(1.0, max(0.05, r.get("quality", 1.0)))
@@ -53,14 +71,18 @@ class WeightedRegression:
         penalty = np.eye(x.shape[1]) * ridge
         penalty[0, 0] = 0
         for _ in range(12):
-            self.beta = np.linalg.solve(x.T @ (weights[:, None] * x) + penalty, x.T @ (weights * y))
-            residual = y - x @ self.beta
-            scale = max(float(np.median(np.abs(residual)) / 0.6745), 1e-4)
-            weights = base * np.minimum(1, 1.35 * scale / np.maximum(np.abs(residual), 1e-8))
-        cx = np.stack([self.design(r["features"]) for r in calibration])
-        errors = np.abs(np.log1p([r["cpue"] for r in calibration]) - cx @ self.beta)
+            beta = np.linalg.solve(x.T @ (weights[:, None] * x) + penalty, x.T @ (weights * y))
+            residual = y - x @ beta
+            robust_scale = max(float(np.median(np.abs(residual)) / 0.6745), 1e-4)
+            weights = base * np.minimum(1, 1.35 * robust_scale / np.maximum(np.abs(residual), 1e-8))
+        cx = design_matrix(holdout)
+        errors = np.abs(calibration_targets - cx @ beta)
         rank = min(len(errors), math.ceil((len(errors) + 1) * 0.95))
-        self.radius = float(np.sort(errors)[rank - 1])
+        if not np.isfinite(errors).all():
+            raise ValueError("Non-finite calibration error")
+        radius = float(np.partition(errors, rank - 1)[rank - 1])
+        # Keep the last valid fit if a later batch fails validation or solving.
+        self.mean, self.scale, self.beta, self.radius = mean, scale, beta, radius
         self.training_count = len(training)
         self.calibration_count = len(calibration)
         self.origin = now
@@ -122,6 +144,7 @@ def backtest(rows):
         [r for r in rows if r.get("quality", 1) > 0 and r["originAt"] < r["labelAvailableAt"]],
         key=lambda r: r["originAt"],
     )
+    targets = _cpue_labels(rows)
     actual, predicted, lows, highs = [], [], [], []
     for index in range(50, len(rows), 10):
         origin = rows[index]["originAt"]
@@ -130,9 +153,9 @@ def backtest(rows):
             model = WeightedRegression().fit(past, origin)
         except ValueError:
             continue
-        for row in rows[index : index + 10]:
+        for offset, row in enumerate(rows[index : index + 10], start=index):
             result = model.predict(row["features"])
-            actual.append(row["cpue"])
+            actual.append(targets[offset])
             predicted.append(result["point"])
             lows.append(result["lower"])
             highs.append(result["upper"])

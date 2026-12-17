@@ -14,6 +14,17 @@ from marine.storage import canonical, CAPACITIES
 from marine.vision import uncertainty_diversity
 
 
+# Keep model diagnostics and review vectors out of prediction payloads.
+PREDICTION_FIELDS = (
+    "speciesId", "confidence", "probabilities", "modelVersion",
+    "preprocessVersion", "needsReview", "calibration", "scope",
+)
+
+
+def public_prediction(result):
+    return {key: result[key] for key in PREDICTION_FIELDS if key in result}
+
+
 class HumanLabel(BaseModel):
     model_config = ConfigDict(extra="forbid")
     requestId: str = Field(min_length=8, max_length=128)
@@ -39,8 +50,8 @@ class Reviews:
                         self.protected.add(row["sha256Pixels"])
 
     def add(self, tenant, data, result):
-        embedding = result.pop("_embedding", None)
-        pixels_hash = result.pop("_pixelsSha256", None)
+        embedding = result.get("_embedding")
+        pixels_hash = result.get("_pixelsSha256")
         if pixels_hash in self.protected:
             return {"reviewStatus": "heldout_excluded"}
         if embedding is None:
@@ -62,7 +73,7 @@ class Reviews:
             manifest = self.objects.put(data, "human-review", tenant)
             record = {
                 "id": identity,
-                "prediction": result,
+                "prediction": public_prediction(result),
                 "embedding": embedding,
                 "manifest": manifest,
                 "state": "queued",

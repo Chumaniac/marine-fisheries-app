@@ -54,3 +54,39 @@ def test_invalid_quality_label_is_excluded_entirely():
     rows[-1]["cpue"] = 99999
     actual = WeightedRegression().fit(rows, 2000000).dump()
     assert actual == expected
+
+
+@pytest.mark.parametrize("invalid_label", [float("nan"), float("inf"), -0.5])
+def test_fit_rejects_invalid_mature_calibration_labels(invalid_label):
+    rows = labels()
+    rows[-1]["cpue"] = invalid_label
+    with pytest.raises(ValueError, match="Invalid CPUE labels"):
+        WeightedRegression().fit(rows, 2000000)
+
+
+def test_backtest_rejects_invalid_held_out_labels():
+    rows = labels()
+    rows[-1]["cpue"] = float("nan")
+    with pytest.raises(ValueError, match="Invalid CPUE labels"):
+        backtest(rows)
+
+
+@pytest.mark.parametrize("invalid_feature", [float("inf"), [0.1]])
+def test_invalid_calibration_features_do_not_replace_a_fitted_model(invalid_feature):
+    rows = labels()
+    model = WeightedRegression().fit(rows, 2000000)
+    before = model.dump()
+    rows[0]["features"]["salinityPsu"] = 25
+    rows[-1]["features"]["salinityPsu"] = invalid_feature
+    with pytest.raises(ValueError):
+        model.fit(rows, 2000000)
+    assert model.dump() == before
+
+
+def test_unavailable_or_excluded_invalid_labels_are_ignored():
+    rows = labels()
+    before = WeightedRegression().fit(rows, 400000).dump()
+    rows[-1]["cpue"] = float("nan")
+    assert WeightedRegression().fit(rows, 400000).dump() == before
+    rows[-1]["quality"] = 0
+    assert backtest(rows) == backtest(rows[:-1])

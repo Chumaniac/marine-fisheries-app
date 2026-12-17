@@ -16,9 +16,14 @@ def test_review_dedup_blind_queue_and_explicit_label(tmp_path):
         "confidence": 0.5,
         "modelVersion": "synthetic-test",
         "_embedding": [1.0, 0.0],
+        "_pixelsSha256": "synthetic-pixels",
+        "_logits": [0.5, 0.5],
+        "modelDiagnostics": "internal-only",
     }
-    first = app.state.reviews.add("demo", image.getvalue(), dict(prediction))
-    second = app.state.reviews.add("demo", image.getvalue(), dict(prediction))
+    first = app.state.reviews.add("demo", image.getvalue(), prediction)
+    second = app.state.reviews.add("demo", image.getvalue(), prediction)
+    assert prediction["_embedding"] == [1.0, 0.0]
+    assert prediction["_pixelsSha256"] == "synthetic-pixels"
     assert first["reviewId"] == second["reviewId"]
     with TestClient(app) as client:
         client.post("/v1/session", headers={"X-Requested-With": "marine-web"})
@@ -71,6 +76,7 @@ def test_review_dedup_blind_queue_and_explicit_label(tmp_path):
     with app.state.store.connect() as db:
         record = json.loads(db.execute("SELECT payload FROM reviews").fetchone()[0])
         assert record["label"] == "saithe" and len(record["history"]) == 1
+        assert set(record["prediction"]) == {"probabilities", "confidence", "modelVersion"}
 
 
 def test_registering_reviews_does_not_load_image_decoder():
@@ -81,3 +87,40 @@ def test_registering_reviews_does_not_load_image_decoder():
         [sys.executable, "-c", "import marine.review, sys; assert 'cv2' not in sys.modules"],
         check=True,
     )
+
+
+def test_classification_returns_public_fields_without_changing_prediction(tmp_path, monkeypatch):
+    model_dir = tmp_path / "synthetic-model"
+    model_dir.mkdir()
+    (model_dir / "model.onnx").touch()
+    monkeypatch.setenv("MARINE_MODEL_DIR", str(model_dir))
+    app = create_app(tmp_path / "data")
+    prediction = {
+        "speciesId": "saithe",
+        "confidence": 0.5,
+        "probabilities": {"saithe": 0.5, "salmonid": 0.5},
+        "modelVersion": "synthetic-test",
+        "_embedding": [1.0, 0.0],
+        "_pixelsSha256": "synthetic-pixels",
+        "_logits": [0.5, 0.5],
+        "modelDiagnostics": "internal-only",
+    }
+
+    class SyntheticClassifier:
+        def predict(self, data, include_embedding=False):
+            assert include_embedding
+            return prediction
+
+    image = io.BytesIO()
+    Image.new("RGB", (20, 20), "blue").save(image, format="PNG")
+    app.state.classifier = SyntheticClassifier()
+    with TestClient(app) as client:
+        client.post("/v1/session", headers={"X-Requested-With": "marine-web"})
+        client.headers["X-Marine-Scope"] = client.get("/v1/me").json()["scopeHash"]
+        response = client.post("/v1/classifications", files={"image": ("synthetic.png", image.getvalue(), "image/png")})
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["speciesId"] == "saithe" and payload["reviewStatus"] == "queued"
+        assert not {"_embedding", "_pixelsSha256", "_logits", "modelDiagnostics"}.intersection(payload)
+    assert prediction["_embedding"] == [1.0, 0.0]
+    assert prediction["_pixelsSha256"] == "synthetic-pixels"

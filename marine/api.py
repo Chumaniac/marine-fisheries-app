@@ -639,7 +639,7 @@ def create_app(data_dir=None, mode=None):
         result = app.state.classifier.predict(data, include_embedding=True)
         app.state.monitor.record(claims["tenant"], result, time.perf_counter() - started, len(data))
         review = app.state.reviews.add(claims["tenant"], data, result)
-        return {**result, **review}
+        return {**public_prediction(result), **review}
 
     @app.get("/v1/monitoring")
     def monitoring(claims=Depends(identity)):
@@ -652,7 +652,7 @@ def create_app(data_dir=None, mode=None):
     from marine.trace import register_trace
 
     register_trace(app, store, identity, operator, folder)
-    from marine.review import register_review
+    from marine.review import public_prediction, register_review
 
     register_review(app, store, identity, operator)
     from marine.edge_samples import register_edge
