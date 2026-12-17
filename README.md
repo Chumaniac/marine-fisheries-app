@@ -6,7 +6,7 @@
 
 登记渔获，筛出漏填或需要复核的样本，跟踪每批渔获的加工、冷链和交付进度。
 
-**[用示例数据查看渔获趋势](https://chumaniac.github.io/marine-fisheries-app/)**
+**[查看渔获趋势](https://chumaniac.github.io/marine-fisheries-app/)** · **[试一试交班检查](https://chumaniac.github.io/marine-fisheries-app/#handover)**
 
 ## 下载
 
@@ -18,6 +18,16 @@
 解压后，Windows 双击 `Marine.exe`，Linux 运行 `./Marine`。使用时保留终端窗口，按 Ctrl+C 退出。
 
 [![澜知海洋的观测趋势、网络状态与批次进度](docs/preview/online.png)](https://chumaniac.github.io/marine-fisheries-app/)
+
+## 交班前查漏、查重
+
+打开[网页版交班检查](https://chumaniac.github.io/marine-fisheries-app/#handover)，用 7 行模拟登记练习，不用上传文件。
+
+1. 选「重复编号」，展开第 4 行。两张原单显示第 7 行抄错了编号，点「按原单修正第 7 行」。两行都会保留。
+2. 选「漏填或无效」，核对渔获量和作业时长。渔获可以是 0 公斤，时长必须大于 0。
+3. 下载当前清单，按原表行号和核对原因交接。要带走完整登记表，先选「全部」。
+
+修正可以逐步撤销，刷新后恢复示例。此演示只检查编号、渔获量和作业时长，不会提交交班或修改真实记录。
 
 ## 可以做什么
 

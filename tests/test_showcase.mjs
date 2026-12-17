@@ -69,7 +69,6 @@ assert.ok(reviewList(values,.8,false).every(x=>x.visible));
 
 // The page stays self-contained: no remote script, style, font or image.
 assert.deepEqual(html.match(/(?:src|href)="https?:[^"]*"/g), null, 'remote resource');
-console.log('showcase checks passed');
 
 const checked = new Set(['b']);
 assert.deepEqual(reviewList(values,.9,true,checked).filter(x=>x.visible).map(x=>x.id),['a']);
@@ -80,3 +79,46 @@ const saved={threshold:85,ids:['a'],pending:true};
 assert.deepEqual(parseProgress(JSON.stringify(saved),values),saved);
 for(const raw of ['bad','null','x'.repeat(2049),JSON.stringify({...saved,ids:['foreign']}),JSON.stringify({...saved,threshold:83})])
   assert.equal(parseProgress(raw,values),null);
+
+// Exercise the same fixed register and pure functions used by the single-file page.
+const sheetCode=script.slice(script.indexOf('  const slips=['),script.indexOf('  const corrections=[];'));
+const csvCode=script.match(/function csvLine[\s\S]*?\n  }/)[0];
+const {slips,auditSheet,sheetSelection,sheetCSV,csvLine}=Function(
+  csvCode+'\n'+sheetCode+'\nreturn {slips,auditSheet,sheetSelection,sheetCSV,csvLine};'
+)();
+const lines=(rows,filter)=>sheetSelection(rows,filter).map(row=>row.line);
+const original=auditSheet(slips,[]);
+assert.deepEqual(lines(original,'all'),[2,3,4,5,6,7,8]);
+assert.deepEqual(lines(original,'pending'),[3,4,6,7]);
+assert.deepEqual(lines(original,'fields'),[3,6]);
+assert.deepEqual(lines(original,'duplicate'),[4,7]);
+assert.deepEqual(original[2].related,[7]);
+assert.deepEqual(original[5].related,[4]);
+assert.equal(original[3].record.catchKg,0);
+assert.equal(original[3].reason,'');
+assert.equal(original[4].errors.length,2,'show every issue but count the line only once');
+const corrected=[7,3,6];
+const finished=auditSheet(slips,corrected);
+assert.equal(finished.length,original.length);
+assert.equal(finished[5].record.requestId,'LAN-1006');
+assert.deepEqual(lines(finished,'pending'),[]);
+assert.equal(sheetCSV(sheetSelection(finished,'pending')).length,1);
+corrected.pop();
+assert.deepEqual(lines(auditSheet(slips,corrected),'pending'),[6]);
+assert.deepEqual(auditSheet(slips,[]),original,'corrections never overwrite the source');
+
+const blank={requestId:'',catchKg:0,effortHours:1};
+const mixed=auditSheet([blank,blank,{...blank,requestId:'LAN-1010',catchKg:-1},
+  {...blank,requestId:'LAN-1010',effortHours:0},{...blank,requestId:'LAN-1010'}],[]);
+assert.deepEqual(lines(mixed,'fields'),[2,3,4,5]);
+assert.deepEqual(lines(mixed,'duplicate'),[4,5,6],'empty identifiers are missing, not duplicates');
+assert.deepEqual(lines(mixed,'pending'),[2,3,4,5,6]);
+assert.deepEqual(mixed[2].related,[5,6]);
+assert.deepEqual(sheetCSV(sheetSelection(original,'duplicate')).slice(1),[
+  '4,LAN-1003,08:30,鲐鱼,7.6,1.5,与第 7 行编号相同,7',
+  '7,LAN-1003,09:15,鳀鱼,9.8,0.75,与第 4 行编号相同,4'
+]);
+assert.equal(csvLine(['甲,乙','"原单"','第一行\n第二行',null,0]),'"甲,乙","""原单""","第一行\n第二行",,0');
+assert.match(body,/href="#handover" aria-keyshortcuts="4"/);
+assert.match(body,/id="handover" data-showcase="handover"/);
+console.log('showcase checks passed, including handover corrections, undo and filtered CSV');

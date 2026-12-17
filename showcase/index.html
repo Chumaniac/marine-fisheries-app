@@ -6,8 +6,8 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#161c1f" media="(prefers-color-scheme: dark)">
-  <meta name="description" content="用模拟数据查看每小时的渔获量，下载待查样本清单，跟踪一批记录的保存进度。">
-  <title>澜知海洋 · 渔获趋势、样本复核与批次进度</title>
+  <meta name="description" content="查看模拟渔获趋势，复核样本，交班前查出漏填和重复编号，下载核对清单。">
+  <title>澜知海洋 · 渔获趋势、样本复核与交班检查</title>
   <script>try{const saved=localStorage.getItem('marine.showcase.theme');if(saved==='dark'||saved==='light')document.documentElement.dataset.theme=saved;}catch{}</script>
   <style>
     /* Every colour is a token. Dark values follow the system unless the reader picks an appearance. */
@@ -268,7 +268,7 @@
     }
     @media screen and (max-width:850px) {
       header{display:grid;grid-template-columns:36px 1fr auto;gap:8px;padding:12px 16px 8px}
-      header .view-navigation{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);margin:0;gap:4px}
+      header .view-navigation{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;gap:4px}
       header .view-navigation a{justify-content:center;padding:0 4px;font-size:13px}
       .metrics{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
       .metrics .metric{padding:14px}
@@ -327,6 +327,50 @@
       .metrics .metric{padding:16px 12px}
       .metric .label{font-size:12px;gap:4px}
     }
+    /* A compact register on desktop, one entry per disclosure on small screens. */
+    #handover .panel-head{align-items:center;gap:12px}
+    #handover h2{font-size:22px}
+    .shift-label{color:var(--accent);font-size:13px;font-weight:550;margin:0 0 4px}
+    #handover button{min-height:44px}
+    #handover .action{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+    #handover .action:hover:not(:disabled){background:color-mix(in srgb,var(--accent),var(--ink) 18%)}
+    .sheet-tools,.sheet-filters,.sheet-proof{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+    .sheet-tools{justify-content:space-between;margin:8px 0 16px}
+    .sheet-filters button,#undo-sheet{border-color:transparent;padding:8px 12px;font-size:14px}
+    .sheet-filters button[aria-pressed=true]{background:var(--hover);color:var(--accent);font-weight:600}
+    .sheet-tools button span{font-variant-numeric:tabular-nums}
+    #sheet-status{color:var(--muted);font-size:14px;margin:8px 0 12px}
+    #sheet-rows details{margin:0;border-top:1px solid var(--line);font-size:14px}
+    #sheet-rows summary{display:grid;grid-template-columns:64px minmax(150px,1.05fr) minmax(134px,1fr) minmax(180px,1.7fr) auto;gap:16px;align-items:center;padding:16px 8px;list-style:none;color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+    #sheet-rows summary::-webkit-details-marker{display:none}
+    #sheet-rows summary:hover,#sheet-rows details[open]{background:var(--surface-2)}
+    #sheet-rows small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+    .sheet-issue{color:var(--warn-ink)}
+    .sheet-toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--accent)}
+    .sheet-toggle::after{content:"";width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin:0 4px 4px 0}
+    details[open] .sheet-toggle::after{transform:rotate(225deg);margin-top:6px}
+    .sheet-proof{justify-content:space-between;padding:8px 16px 16px}
+    .sheet-proof p{margin:0;line-height:1.8}
+    .sheet-proof strong{font-weight:600}
+    #sheet-empty{padding:24px;background:var(--surface-2);border-radius:var(--r-md);text-align:center}
+    .sheet-note{margin:16px 0 0;line-height:1.8;font-size:13px;color:var(--muted)}
+    @media screen and (max-width:850px){
+      #sheet-rows summary{grid-template-columns:1fr auto;gap:6px 12px;padding:16px 4px}
+      .sheet-label{grid-column:1;grid-row:2}
+      .sheet-values{grid-column:2;grid-row:2;text-align:right}
+      .sheet-result{grid-column:1/-1}
+      .sheet-toggle{grid-column:2;grid-row:1;justify-self:end}
+      .sheet-proof{padding:8px 12px 16px}
+      .sheet-proof button,#export-sheet{width:100%}
+      .sheet-filters{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+      .sheet-filters button{padding:6px;gap:6px}
+      .sheet-tools{gap:4px;margin-bottom:0}
+      #undo-sheet{margin-left:auto;padding:0 4px}
+      #handover h2{font-size:20px}
+    }
+    @media screen and (max-width:360px){
+      header .view-navigation a{padding:0;font-size:12px}
+    }
   </style>
 </head>
 <body>
@@ -334,7 +378,7 @@
 <header>
   <img src="./marine.svg" width="40" height="40" alt="">
   <div class="brand">澜知海洋<small>MARINE</small></div>
-  <nav class="view-navigation" aria-label="观测工作区"><a href="#overview" aria-current="page" aria-keyshortcuts="1" title="快捷键 1">观测总览</a><a href="#review" aria-keyshortcuts="2" title="快捷键 2">样本复核</a><a href="#trace" aria-keyshortcuts="3" title="快捷键 3">批次进度</a></nav>
+  <nav class="view-navigation" aria-label="观测工作区"><a href="#overview" aria-current="page" aria-keyshortcuts="1" title="快捷键 1">观测总览</a><a href="#review" aria-keyshortcuts="2" title="快捷键 2">样本复核</a><a href="#trace" aria-keyshortcuts="3" title="快捷键 3">批次进度</a><a href="#handover" aria-keyshortcuts="4" title="快捷键 4">交班检查</a></nav>
   <button type="button" id="theme-toggle" class="theme-toggle" aria-label="切换到深色外观">
     <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
     <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -420,6 +464,34 @@
         <p id="empty" hidden>目前没有需要人工检查的样本。取消“只看待复核”可查看全部记录。</p>
       </div>
     </section>
+    <section id="handover" data-showcase="handover" class="panel" hidden aria-labelledby="sheet-title">
+      <div class="panel-head">
+        <div>
+          <p class="shift-label">模拟登记表 · 10 月 9 日早班</p>
+          <h2 id="sheet-title" tabindex="-1">交班前核对渔获</h2>
+          <p class="caption">展开一行对照原单。下载的清单只包含当前显示的行。</p>
+        </div>
+        <button type="button" class="action" id="export-sheet">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span>下载清单（CSV）</span>
+        </button>
+      </div>
+      <div class="panel-body">
+        <div class="sheet-tools">
+          <div class="sheet-filters" role="group" aria-label="筛选登记行">
+            <button type="button" data-sheet="pending" aria-pressed="true">待核对 <span></span></button>
+            <button type="button" data-sheet="fields" aria-pressed="false">漏填或无效 <span></span></button>
+            <button type="button" data-sheet="duplicate" aria-pressed="false">重复编号 <span></span></button>
+            <button type="button" data-sheet="all" aria-pressed="false">全部 <span></span></button>
+          </div>
+          <button type="button" id="undo-sheet" disabled>撤销上次修正</button>
+        </div>
+        <p id="sheet-status" role="status" tabindex="-1"></p>
+        <div id="sheet-rows"></div>
+        <p id="sheet-empty" hidden></p>
+        <p class="sheet-note">仅检查示例表的登记编号、渔获量和作业时长。同号记录一起核对，不会自动删行。修正只在本页生效，刷新后恢复原表。</p>
+      </div>
+    </section>
     <section id="trace" data-showcase="trace" class="panel" hidden><div class="panel-head"><h2 tabindex="-1">这批记录保存到哪一步了？</h2></div><div class="panel-body"><p class="caption">示例批次 001 · 点击下方按钮逐步演示。不会上传文件，也不会提交真实记录。</p><ol class="trace-list"><li class="done">保存到本机</li><li>上传加密副本</li><li>提交给协作方</li><li>更新来源记录</li></ol><div class="trace-result" id="trace-result" role="status">已保存到本机，还没有上传。</div><div class="trace-actions"><button type="button" id="advance">下一步</button><button type="button" id="reset">重新演示</button></div></div></section>
   </div>
   <footer class="foot">澜知海洋 · MIT 许可</footer>
@@ -489,7 +561,7 @@
     const select=byId('species'), name=select.selectedOptions[0].textContent;
     downloadCSV('cpue-example-'+(Number(select.value)+1)+'.csv',[
       '鱼种,相对分钟,CPUE(kg/标准化作业小时),类型,范围下限,范围上限',
-      ...currentRows.map(row=>[name,...row].join(','))
+      ...currentRows.map(row=>csvLine([name,...row]))
     ]);
   };
   function drawChart(index) {
@@ -539,6 +611,12 @@
   const states={online:{label:'正常：',text:'显示最新数据。',freshness:'在线',detail:'数据时间：2026-10-09 10:00'},weak:{label:'弱网：',text:'只保留概要和趋势。',freshness:'弱网',detail:'数据时间：2026-10-09 10:00'},offline:{label:'离线：',text:'显示最后一次保存的数据，预测已失效。',freshness:'离线',detail:'最后保存：2026-10-09 10:00'}};
   document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{mode=button.dataset.mode;document.querySelectorAll('[data-mode]').forEach(other=>other.setAttribute('aria-pressed',String(other===button)));const state=states[mode];byId('network-status').className=`status ${mode}`;byId('network-status').replaceChildren();const strong=document.createElement('strong');strong.textContent=state.label;byId('network-status').append(strong,document.createTextNode(state.text));byId('freshness').textContent=state.freshness;byId('freshness-detail').textContent=state.detail;renderTrace();}));
   // All fields come from the fixed example datasets, never from uploaded user input.
+  function csvLine(fields){
+    return fields.map(value=>{
+      const text=String(value??'');
+      return /[",\r\n]/.test(text)?'"'+text.replaceAll('"','""')+'"':text;
+    }).join(',');
+  }
   function downloadCSV(filename,lines){
     const blob=new Blob(['\uFEFF',lines.join('\r\n'),'\r\n'],{type:'text/csv;charset=utf-8'});
     const url=URL.createObjectURL(blob),link=document.createElement('a');
@@ -656,7 +734,7 @@
     save.disabled=!visible.length;
     save.onclick=()=>downloadCSV('marine-review-example.csv',[
       '样本,置信度,阈值,处理方式',
-      ...visible.map(({id,p,label})=>[id,p.toFixed(2),threshold.toFixed(2),label].join(','))
+      ...visible.map(({id,p,label})=>csvLine([id,p.toFixed(2),threshold.toFixed(2),label]))
     ]);
   }
   byId('threshold').addEventListener('input',updateProgress);
@@ -664,18 +742,144 @@
   const traceTexts=['已保存到本机，还没有上传。','加密副本已上传，还没有提交给协作方。','已提交给协作方，正在等待确认。','协作方已确认，这批记录的来源已更新。'];
   function renderTrace(){document.querySelectorAll('.trace-list li').forEach((li,index)=>li.classList.toggle('done',index<=traceStep));byId('trace-result').textContent=mode==='offline'&&traceStep<3?'离线时暂停上传和提交，恢复网络后可以继续。':traceTexts[traceStep];byId('advance').disabled=mode==='offline'||traceStep===3;byId('advance').textContent=['模拟上传副本','模拟提交记录','模拟确认','已完成'][traceStep];}
   byId('advance').addEventListener('click',()=>{traceStep=Math.min(3,traceStep+1);renderTrace();});byId('reset').addEventListener('click',()=>{traceStep=0;renderTrace();});
-  const workspaces=['overview','review','trace'];
+  // Seven fixed paper slips. The optional entry contains only transcription differences.
+  // The source spreadsheet starts with a header. Its row numbers survive every filter.
+  const slips=[
+    {requestId:'LAN-1001',at:'08:00',species:'鲐鱼',catchKg:12.4,effortHours:1},
+    {requestId:'LAN-1002',at:'08:15',species:'带鱼',catchKg:8.4,effortHours:1.5,entry:{effortHours:null}},
+    {requestId:'LAN-1003',at:'08:30',species:'鲐鱼',catchKg:7.6,effortHours:1.5},
+    {requestId:'LAN-1004',at:'08:45',species:'鳀鱼',catchKg:0,effortHours:0.5},
+    {requestId:'LAN-1005',at:'09:00',species:'带鱼',catchKg:6.8,effortHours:1,entry:{catchKg:null,effortHours:0}},
+    {requestId:'LAN-1006',at:'09:15',species:'鳀鱼',catchKg:9.8,effortHours:0.75,entry:{requestId:'LAN-1003'}},
+    {requestId:'LAN-1007',at:'09:30',species:'带鱼',catchKg:9.6,effortHours:1.25}
+  ];
+  function auditSheet(slips,corrected){
+    const groups=new Map();
+    const rows=slips.map(({entry,...paper},i)=>{
+      const line=i+2, fixed=corrected.includes(line);
+      const record=fixed?paper:{...paper,...entry};
+      const {requestId,catchKg,effortHours}=record;
+      const errors=[];
+      if(!requestId?.trim())errors.push('漏填登记编号');
+      else{
+        if(!groups.has(requestId))groups.set(requestId,[]);
+        groups.get(requestId).push(line);
+      }
+      if(catchKg==null)errors.push('漏填渔获量');
+      else if(!Number.isFinite(catchKg)||catchKg<0||catchKg>1000000)errors.push('渔获量超出范围');
+      if(effortHours==null)errors.push('漏填作业时长');
+      else if(!Number.isFinite(effortHours)||effortHours>100000)errors.push('作业时长超出范围');
+      else if(effortHours<=0)errors.push('作业时长需大于 0');
+      return {line,record,paper,fixed,errors};
+    });
+    for(const row of rows){
+      const group=groups.get(row.record.requestId)??[];
+      row.related=group.filter(line=>line!==row.line);
+      const reasons=[...row.errors];
+      if(row.related.length)reasons.push('与第 '+row.related.join('、')+' 行编号相同');
+      row.reason=reasons.join('，');
+      row.status=row.reason||(row.fixed?'已按原单修正':'未发现问题');
+    }
+    return rows;
+  }
+  function sheetSelection(rows,filter){
+    if(filter==='all')return rows;
+    if(filter==='fields')return rows.filter(row=>row.errors.length);
+    if(filter==='duplicate')return rows.filter(row=>row.related.length);
+    return rows.filter(row=>row.reason);
+  }
+  function sheetCSV(rows){
+    return ['原表行号,登记编号,时间,鱼种,渔获量(公斤),作业时长(小时),核对结果,关联行号',
+      ...rows.map(({line,record:r,status,related})=>
+        csvLine([line,r.requestId,r.at,r.species,r.catchKg,r.effortHours,status,related.join('、')]))];
+  }
+  const corrections=[];
+  const sheetFilters=document.querySelectorAll('[data-sheet]');
+  let sheetFilter='pending';
+  function part(tag,text,cls=''){
+    const node=document.createElement(tag);
+    node.className=cls;
+    node.textContent=text;
+    return node;
+  }
+  function sheetEntry(row,rows){
+    const details=document.createElement('details'),summary=document.createElement('summary');
+    const {line,record:r,reason,status,related}=row;
+    const label=part('strong',r.requestId||'未填编号','sheet-label');
+    label.append(part('small',r.at+' · '+r.species));
+    const values=part('span',r.catchKg==null?'未填渔获量':r.catchKg+' 公斤','sheet-values');
+    values.append(part('small',r.effortHours==null?'未填时长':r.effortHours+' 小时'));
+    summary.append(part('span','第 '+line+' 行'),label,values,
+      part('span',status,reason?'sheet-result sheet-issue':'sheet-result'),
+      part('span','对照原单','sheet-toggle'));
+    details.append(summary);
+    for(const number of [line,...related]){
+      const {paper,record}=rows[number-2];
+      const proof=part('div','','sheet-proof'),text=part('p','');
+      text.append(part('strong','第 '+number+' 行原单 · '+paper.requestId),
+        part('small',[paper.at,paper.species,paper.catchKg+' 公斤',paper.effortHours+' 小时'].join(' · ')));
+      proof.append(text);
+      if(paper.requestId!==record.requestId||paper.catchKg!==record.catchKg||paper.effortHours!==record.effortHours){
+        const fix=part('button','按原单修正第 '+number+' 行','action');
+        fix.type='button';
+        fix.onclick=()=>{
+          corrections.push(number);
+          renderSheet('已修正第 '+number+' 行。');
+          byId('sheet-status').focus();
+        };
+        proof.append(fix);
+      }
+      details.append(proof);
+    }
+    return details;
+  }
+  function renderSheet(message=''){
+    const rows=auditSheet(slips,corrections);
+    const pending=sheetSelection(rows,'pending');
+    const count=pending.length;
+    let visible=pending;
+    for(const button of sheetFilters){
+      const filter=button.dataset.sheet;
+      const selected=filter==='pending'?pending:sheetSelection(rows,filter);
+      if(filter===sheetFilter)visible=selected;
+      button.setAttribute('aria-pressed',String(filter===sheetFilter));
+      button.querySelector('span').textContent=selected.length;
+    }
+    byId('sheet-status').textContent=message+'共 '+rows.length+' 行，'+count+' 行待核对。当前显示 '+visible.length+' 行。';
+    byId('sheet-rows').replaceChildren(...visible.map(row=>sheetEntry(row,rows)));
+    byId('sheet-empty').hidden=visible.length>0;
+    byId('sheet-empty').textContent=count?'这类问题已处理完，切换到“待核对”查看其他行。':'已核对完毕，切换到“全部”可下载修正后的登记表。';
+    byId('undo-sheet').disabled=!corrections.length;
+    const download=byId('export-sheet');
+    download.disabled=!visible.length;
+    download.querySelector('span').textContent=sheetFilter==='all'?'下载登记表（CSV）':'下载清单（CSV）';
+    download.onclick=()=>downloadCSV('marine-handover-'+sheetFilter+'.csv',sheetCSV(visible));
+  }
+  for(const button of sheetFilters)button.onclick=()=>{
+    sheetFilter=button.dataset.sheet;
+    renderSheet();
+  };
+  byId('undo-sheet').onclick=()=>{
+    if(!corrections.length)return;
+    renderSheet('已撤销第 '+corrections.pop()+' 行的修正。');
+    byId('sheet-status').focus();
+  };
+
+  const workspaces=['overview','review','trace','handover'];
   function showWorkspace(focus=false){
     const key=workspaces.includes(location.hash.slice(1))?location.hash.slice(1):'overview';
     const overview=key==='overview';
     byId('species-control').hidden=!overview;
+    document.querySelector('.toolbar').hidden=key==='handover';
+    byId('network-status').hidden=key==='handover';
+    if(key==='handover'&&!byId('sheet-status').textContent)renderSheet();
     document.querySelector('.hero').hidden=!overview;
     for(const panel of document.querySelectorAll('[data-showcase]'))panel.hidden=panel.dataset.showcase!==key;
     for(const link of document.querySelectorAll('.view-navigation a')){if(link.hash==='#'+key)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
     if(focus){const heading=byId(key).querySelector('h2')||byId(key);heading.tabIndex=-1;heading.focus({preventScroll:true});window.scrollTo(0,0);}
   }
   addEventListener('hashchange',()=>showWorkspace(true));showWorkspace();
-  // 1, 2 and 3 switch workspace unless the reader is typing in a control.
+  // Keep the first three keyboard shortcuts stable when adding workspaces.
   addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||event.target.closest?.('input,select,textarea'))return;
     const key=workspaces[Number(event.key)-1];if(key)location.hash=key;
