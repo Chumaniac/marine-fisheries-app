@@ -8,7 +8,7 @@
     </title>
     <meta name="theme-color" content="#101e2b">
     <link rel="preload" href="/fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=42">
+    <link rel="stylesheet" href="/style.css?v=43">
   <!--
 Lucide static 1.93.0 | https://lucide.dev
 ISC License
@@ -109,7 +109,7 @@ SOFTWARE.
     <section class="card" data-workspace="collection" hidden aria-labelledby="collection-title">
         <h2 id="collection-title">采集工单</h2>
         <p class="hint">联网创建或打开工单，离线录入会保留待同步记录。</p>
-        <div class="collection-toolbar"><label>已保存工单<select id="collection-saved"><option value="">选择工单</option></select></label><div class="actions"><button id="collection-open" type="button">打开工单</button><button id="collection-refresh" type="button">刷新工单</button><button id="collection-more" type="button" disabled>下一页工单</button><button id="collection-new" type="button">新建工单</button></div></div>
+        <div class="collection-toolbar"><label>已保存工单<select id="collection-saved"><option value="">选择工单</option></select></label><div class="actions"><button id="collection-open" type="button">打开工单</button><button id="collection-refresh" type="button">刷新工单</button><button id="collection-prev" type="button" disabled>上一页工单</button><button id="collection-more" type="button" disabled>下一页工单</button><button id="collection-new" type="button">新建工单</button></div><small id="collection-page" role="status"></small></div>
         <details id="collection-legacy" hidden><summary>本机旧作业（只读保留）</summary><p class="hint">旧记录不会自动导入或关联到服务器工单。</p><ul id="collection-legacy-list"></ul></details>
         <form id="collection-form" class="filters">
           <label>工单站点<select id="collection-site" required></select></label>
@@ -945,7 +945,7 @@ SOFTWARE.
         </p>
       </details>
     </main>
-    <script src="/app.js?v=39" defer>
+    <script src="/app.js?v=40" defer>
     </script>
   </body>
 </html>

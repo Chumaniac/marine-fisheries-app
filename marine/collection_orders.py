@@ -397,29 +397,26 @@ def register_collections(app, store, identity, operator, external_identity, vali
     @app.get("/v1/collection-orders")
     def listing(after: str = Query(default="", max_length=128), claims=Depends(identity)):
         with store.connect() as db:
-            rows = db.execute(
+            cursor = db.execute(
                 "SELECT payload FROM collection_orders o WHERE tenant=? AND id>? AND (creator=? OR ?='auditor' OR EXISTS(SELECT 1 FROM collection_handoffs h WHERE h.tenant=o.tenant AND h.order_id=o.id AND h.recipient=?)) ORDER BY id LIMIT 26",
                 (claims["tenant"], after, claims["sub"], claims["role"], claims["sub"]),
-            ).fetchall()
-            items = [
-                {
-                    key: order[key]
-                    for key in [
-                        "id",
-                        "siteId",
-                        "deviceId",
-                        "startAt",
-                        "endAt",
-                        "createdBy",
-                        "state",
-                        "revision",
-                    ]
-                }
-                for order in map(lambda row: json.loads(row[0]), rows[:25])
-            ]
+            )
+            # Discard record bodies as each summary is read. Row 26 is only a continuation flag.
+            items = []
+            has_more = False
+            for row in cursor:
+                if len(items) == 25:
+                    has_more = True
+                    break
+                order = json.loads(row[0])
+                item = {key: order[key] for key in (
+                    "id", "siteId", "deviceId", "startAt", "endAt", "createdBy", "state", "revision",
+                )}
+                items.append(item)
+            cursor.close()
         return {
             "items": items,
-            "hasMore": len(rows) > 25,
+            "hasMore": has_more,
             "nextCursor": items[-1]["id"] if items else after,
         }
 

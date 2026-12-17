@@ -370,3 +370,5 @@ body :is(button,[role=button])[aria-busy=true] {cursor:progress}
 
 #main-content button[aria-busy=true]{opacity:.82;cursor:progress}
 #main-content .form-feedback:not([hidden]){border-inline-start:3px solid currentColor;padding:8px 12px}
+#collection-page{grid-column:1/-1;font-variant-numeric:tabular-nums;font-size:13px}
+@media(max-width:640px){.collection-toolbar .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.collection-toolbar .actions button{min-height:44px;margin:0}#collection-new{grid-column:1/-1}}

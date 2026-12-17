@@ -474,3 +474,20 @@ def test_full_request_history_keeps_room_to_finish_a_pending_handoff(world):
     )
     assert response.status_code == 200, response.text
     assert response.json()["order"]["state"] == "handed-over"
+
+
+def test_list_pages_are_scoped_and_do_not_include_order_bodies(world):
+    client = world["client"]
+    url = "/v1/collection-orders"
+    ids = [f"workorder-page-{i:03}" for i in range(26)]
+    for item in ids:
+        client.post(url, json={**world["body"], "id": item}).raise_for_status()
+    first = client.get(url).json()
+    assert first["hasMore"] and first["nextCursor"] == ids[24]
+    assert [row["id"] for row in first["items"]] == ids[:25]
+    assert all("records" not in row and "sources" not in row for row in first["items"])
+    second = client.get(url, params={"after": first["nextCursor"]}).json()
+    assert not second["hasMore"] and [row["id"] for row in second["items"]] == ids[25:]
+    for user in ("outside", "stranger"):
+        page = client.get(url, params={"after": ids[0]}, headers=world["headers"](user))
+        assert page.status_code == 200 and page.json()["items"] == []
