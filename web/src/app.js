@@ -313,7 +313,42 @@ function action(id,fn){$(id).addEventListener('click',async()=>{const b=$(id);b.
 action('connect',async()=>{const config=await api('/v1/auth/config');if(config.mode!=='local'){if(!config.browserLogin)throw new Error('机构登录尚未配置，请联系管理员');location.assign(config.loginPath);return;}await acceptActor(await api('/v1/session?organization='+encodeURIComponent($('organization').value),{method:'POST',headers:{'X-Requested-With':'marine-web'}}));await transact('identity',s=>s.delete('logoutPending'));const queued=await transact('queue',s=>s.getAll());for(const item of queued){if(!item.scopeHash&&actor.mode==='local'&&actor.tenant==='demo'&&actor.subject==='local-operator'){await transact('queue',s=>s.put({...item,tenant:actor.tenant,subject:actor.subject,scopeHash:actor.scopeHash,blocked:false,next:0}));}else if(item.scopeHash===actor.scopeHash&&item.lastStatus===401)await transact('queue',s=>s.put({...item,blocked:false,next:0,attempt:0,retryStartedAt:Date.now()}));}await syncQueue();await refresh();await loadData();await loadTransfers();clearTimeout(timer);timer=setTimeout(cycle,15000);});
 action('refresh',async()=>{if(await refresh())await loadData();});
 action('logout',async()=>{let confirmed=false;try{await api('/v1/session',{method:'DELETE'});confirmed=true;}finally{await dropActor();await transact('identity',s=>s.put(!confirmed,'logoutPending'));status(confirmed?'已退出。未确认操作仅在原账户重新登录后同步。':'已清除本地显示，联网后完成服务端退出。');}});
-function submit(id,fn){const form=$(id),feedback=document.createElement('p');feedback.className='form-feedback';feedback.setAttribute('role','alert');feedback.hidden=true;form.append(feedback);form.addEventListener('submit',async event=>{event.preventDefault();const button=event.submitter||form.querySelector('button:not([type=button])');button.disabled=true;button.setAttribute('aria-busy','true');feedback.hidden=true;try{const message=await fn();if(typeof message==='string'){feedback.classList.remove('is-error');feedback.setAttribute('role','status');feedback.textContent=message;feedback.hidden=false;}}catch(error){feedback.classList.add('is-error');feedback.setAttribute('role','alert');feedback.textContent=error.message;feedback.hidden=false;status(error.message);}finally{button.disabled=button.dataset.stateDisabled==='true';button.removeAttribute('aria-busy');}});}
+function submit(id,fn){
+ const form=$(id),feedback=document.createElement('p');
+ feedback.className='form-feedback';
+ feedback.hidden=true;
+ form.append(feedback);
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  // requestSubmit() and keyboard submission can bypass a disabled submitter.
+  if(form.hasAttribute('aria-busy'))return;
+  const button=event.submitter||form.querySelector('button:not([type=button])');
+  if(!button||button.disabled)return;
+  form.setAttribute('aria-busy','true');
+  button.disabled=true;
+  button.setAttribute('aria-busy','true');
+  feedback.hidden=true;
+  try{
+   const message=await fn();
+   if(typeof message==='string'){
+    feedback.classList.remove('is-error');
+    feedback.setAttribute('role','status');
+    feedback.textContent=message;
+    feedback.hidden=false;
+   }
+  }catch(error){
+   feedback.classList.add('is-error');
+   feedback.setAttribute('role','alert');
+   feedback.textContent=error.message;
+   feedback.hidden=false;
+   status(error.message);
+  }finally{
+   button.disabled=button.dataset.stateDisabled==='true';
+   button.removeAttribute('aria-busy');
+   form.removeAttribute('aria-busy');
+  }
+ });
+}
 function classificationContext(){
  const order=currentCollection(),device=registeredDevices.find(item=>item.deviceId===$('reading-device').value);
  return classificationOwner({scopeHash:validQueueActor(actor)?actor.scopeHash:null,orderId:order?.id,revision:order?.revision,siteId:device?.siteId||order?.siteId||$('filter-site').value,deviceId:$('reading-device').value||null});

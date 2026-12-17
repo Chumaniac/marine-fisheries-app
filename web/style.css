@@ -43,7 +43,14 @@ button.primary, form > button:not([type='button']), #connect, #complete-evidence
 button.primary:hover, form > button:not([type='button']):hover, #connect:hover, #complete-evidence:hover { background: var(--primary-hover); }
 button:disabled { border-color: var(--border); }
 button[aria-busy='true'] { cursor: progress; }
-button[aria-busy='true']::after { content: ' ···'; }
+button[aria-busy='true']::after {
+ content:''; display:inline-block; width:.8em; height:.8em; margin-inline-start:.5em;
+ border:2px solid currentColor; border-inline-end-color:transparent; border-radius:50%; vertical-align:-.13em;
+}
+@media(prefers-reduced-motion:no-preference) {
+ @keyframes marine-pending {to{rotate:1turn}}
+ button[aria-busy='true']::after{animation:marine-pending .8s linear infinite}
+}
 #queue-remove { color: var(--destructive); }
 #queue-remove:hover { background: var(--destructive-subtle); border-color: var(--destructive); }
 label { display: block; font-size: 13px; font-weight: 500; line-height: 1.6; min-width: 0; }
@@ -334,3 +341,32 @@ body .workspace-bar {box-shadow:none;gap:24px}
 #main-content :is(.panel,.card):focus-within{border-color:color-mix(in srgb,var(--primary) 42%,var(--background))}
 @media(min-width:1060px){#main-content .grid{gap:24px}#main-content .intro{padding:22px 0}#main-content .overview-split{gap:32px;align-items:start}}
 @media(max-width:760px){#main-content .field-actions{gap:6px}#main-content .field-actions a{font-size:13px;padding:7px 9px}body .workspace-bar{gap:12px}#main-content .metrics article{padding:8px}}
+
+/* Press feedback stays local to the control. No permanent animation layers. */
+@media (hover:hover) {
+ body :is(button.primary,form>button:not([type=button]),#connect):not(:disabled,[aria-disabled=true]):hover {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 2px 4px rgb(0 0 0 / .12);
+ }
+}
+body :is(button.primary,form>button:not([type=button]),#connect):not(:disabled,[aria-disabled=true]):active {
+ box-shadow: inset 0 1px 3px rgb(0 0 0 / .2);
+}
+body :is(button,[role=button],a):focus-visible {outline-offset:3px}
+body :is(button,[role=button])[aria-busy=true] {cursor:progress}
+@media (prefers-reduced-motion:no-preference) {
+ body :is(button, [role=button], button.primary,form>button:not([type=button]),#connect) {
+  transition: background-color 160ms, color 160ms, border-color 160ms, box-shadow 180ms, opacity 160ms, scale 200ms cubic-bezier(.2,.85,.32,1.2);
+ }
+ body :is(button, [role=button], button.primary,form>button:not([type=button]),#connect):not(:disabled,[aria-disabled=true]):active {
+  scale:.98; transition-duration:75ms;
+ }
+ @keyframes reveal-surface {from{opacity:.5;translate:0 5px}}
+ body :is(.form-feedback,[data-workspace] details[open] > section):not([hidden]) {animation:reveal-surface 200ms cubic-bezier(.18,.78,.25,1)}
+}
+@media (prefers-reduced-motion:reduce) {
+ body :is(button, [role=button], button.primary,form>button:not([type=button]),#connect) {transition:none}
+ body :is(button, [role=button], button.primary,form>button:not([type=button]),#connect):not(:disabled,[aria-disabled=true]):active {scale:1}
+}
+
+#main-content button[aria-busy=true]{opacity:.82;cursor:progress}
+#main-content .form-feedback:not([hidden]){border-inline-start:3px solid currentColor;padding:8px 12px}

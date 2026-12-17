@@ -13,7 +13,17 @@ const {chromium,expect}=require(process.env.PLAYWRIGHT_MODULE||'@playwright/test
    await page.locator('#site-id').fill('craft-site-'+suffix);await page.locator('#site-name').fill('合成站点 '+suffix);
    await page.locator('#site-lon').fill('10');await page.locator('#site-lat').fill('20');
    if(suffix==='b')await page.route('**/v1/devices',route=>route.abort('failed'),{times:1});
-   await page.locator('#site-form button').click();
+   if(suffix==='a'){
+    let writes=0;
+    await page.route('**/v1/sites/craft-site-a',route=>{
+     if(route.request().method()==='PUT')writes++;
+     return route.continue();
+    });
+    await page.locator('#site-form').evaluate(form=>{form.requestSubmit();form.requestSubmit();});
+    await expect(page.locator('#site-form .form-feedback')).toContainText('站点已保存');
+    expect(writes).toBe(1);
+    await expect(page.locator('#site-form')).not.toHaveAttribute('aria-busy','true');
+   }else await page.locator('#site-form button').click();
    await expect(page.locator('#site-form .form-feedback')).toContainText('站点已保存');
    if(suffix==='b'){
     await expect(page.locator('#site-form .form-feedback')).toContainText('无需再次提交');
