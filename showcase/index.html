@@ -416,7 +416,72 @@
       #overview .compare-shoals button{display:flex;flex-wrap:wrap;padding:8px;gap:4px}
       .plot-switch{padding-inline:12px}.plot-switch button{min-height:44px}
     }
-  </style>
+
+:where(button, [role=button], .button, .action) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 160ms, border-color 160ms, color 160ms, opacity 200ms, scale 200ms;
+}
+:is(button, [role=button], .button, .action):not(:disabled, [aria-disabled=true]):active { scale: .98; }
+:is(button, [role=button], .button, .action):is(:disabled, [aria-disabled=true]) { opacity: .4; cursor: not-allowed; }
+:is(button, [role=button], .button, a, input, textarea, select, summary):focus-visible {
+  outline: 3px solid color-mix(in srgb, currentColor 40%, transparent);
+  outline-offset: 3px;
+}
+:is(button, .button, .action) > svg { pointer-events: none; flex-shrink: 0; }
+:is(.view-navigation a,.time-controls button) { min-height: 32px; padding: 4px 10px; border-radius: 8px; }
+:is(.view-navigation a,.time-controls button):not(:disabled):hover { background-color: rgb(128 128 128 / .12); }
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes enter-content { from { opacity: .45; translate: 0 4px; } }
+  :is([data-showcase],details[open] > .table-scroll):not([hidden]) { animation: enter-content 180ms ease-out; }
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(button, [role=button], .button, .action) { transition: none; }
+  :is(button, [role=button], .button, .action):not(:disabled, [aria-disabled=true]):active { scale: 1; }
+}
+
+    body #main { max-width:1540px; padding-inline:clamp(20px,4vw,72px) }
+    #main .hero { padding-block:12px;margin-bottom:4px }
+    #main .hero h1 { font-weight:600;letter-spacing:-.04em }
+    #main .toolbar { gap:12px 24px;padding-block:8px }
+    #main #overview .grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);align-items:start;gap:clamp(28px,4vw,64px)}
+    #main #overview .panel {min-width:0;background:transparent;padding:0;border:0;box-shadow:none}
+    #overview .panel .panel-head {padding:20px 0 8px;gap:10px;display:flex;align-items:start;flex-wrap:wrap}
+    #overview .panel .panel-head .caption {display:none}
+    #main #inspect-readout{padding:2px 0;max-width:none;text-align:left;background:none}
+    .reading-figure {display:flex;gap:16px;align-items:baseline;padding:4px 0 20px}
+    .reading-figure strong {font:500 clamp(56px,5.6vw,88px)/1.05 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.055em;color:var(--ink)}
+    .reading-figure span{font-size:14px;color:var(--muted)}
+    #overview .panel .compare-shoals {margin:0 0 10px;gap:6px}
+    #overview .panel .compare-shoals button {padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;min-height:44px;border-radius:12px}
+    #overview .panel .compare-shoals button small{display:none}
+    #overview .panel .compare-shoals button strong {font-weight:600;font-size:16px}
+    #main #trend {cursor:crosshair;touch-action:pan-y}
+    #overview .panel .chart-wrap,#overview .panel .panel-body,#overview .panel .plot-switch {padding-inline:0}
+    #main .sea-map {isolation:isolate;position:relative;height:clamp(480px,62vh,700px);background:#23546a url(./sea.webp) center/100% 100% no-repeat;border-radius:16px;margin:8px 0 18px}
+    #main .site {position:absolute;translate:-50% -50%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;border-radius:50%;width:60px;height:60px;padding:0;background:#123e4be8;color:white;box-shadow:0 0 0 1px #fff9;border:0;line-height:1.25}
+    #main .site strong{font-size:13px;font-weight:500}
+    #main .site[aria-pressed=true]{background:#fff7d9;color:#153e45;box-shadow:0 0 0 3px #173e4280,0 0 0 5px white}
+    #main .site:focus-visible{outline:3px solid white;outline-offset:7px}
+    #main .site:hover{scale:1.06}
+    .site[data-area=A]{left:46%;top:31%}.site[data-area=B]{left:79%;top:23%}.site[data-area=C]{left:81%;top:51%}
+    .site[data-area=D]{left:24%;top:63%}.site[data-area=E]{left:55%;top:55%}.site[data-area=F]{left:68%;top:72%}
+    .sea-map .chart-key,.sea-map #area-detail{position:absolute;background:#fafbf5ed;color:#173f40;padding:10px 14px;left:20px;border-radius:9px;font-size:14px;margin:0}
+    .sea-map .chart-key{top:18px;font-size:13px}
+    .sea-map #area-detail{bottom:20px;right:20px;padding:18px;font-weight:600;text-align:center}
+    #overview .metrics{margin:28px 0 12px}
+    #main :is(#review,#handover,#trace) {border-radius:16px;border:0;box-shadow:0 3px 18px #203a4008}
+    #main :is(#review,#handover,#trace) :is(button,select,input:not([type=checkbox])) {min-height:44px;border-radius:12px}
+    #main :is(button,#review-link):not(.site){font-weight:600;border-radius:12px;min-height:40px}
+    #main #review-link {background:var(--ink);color:var(--paper);min-height:44px}
+    #main :is(#review,#handover,#trace) tr:hover td{background:var(--surface-2)}
+    @media(max-width:900px){
+      #main #overview .grid{grid-template-columns:1fr;gap:12px}#main .sea-map{height:clamp(410px,119vw,600px)}
+      #main .site{height:50px;width:50px}.sea-map #area-detail{padding:12px;bottom:14px;left:14px;right:14px;font-size:13px}
+      #main .hero h1{font-size:24px}#main #overview .compare-shoals button{padding:8px}
+      #main .controls{gap:6px}#main .hero{flex-wrap:wrap}body #main{padding-inline:16px}
+    }
+    </style>
 <!--
 Lucide static 1.93.0 | https://lucide.dev
 ISC License
@@ -490,15 +555,10 @@ SOFTWARE.
   <div id="network-status" class="status" role="status"><strong>正常：</strong>显示最新数据。</div>
   <div id="overview" data-showcase="overview">
     <p id="observation-summary" class="observation-summary" role="status"></p>
-    <section class="metrics" aria-label="观测概况">
-      <div class="metric"><div class="label"><span class="dot"></span>鱼群轨迹<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12Q12 2 18 12Q12 22 2 12ZM18 12L22 8V16ZM7 11v1"/></svg></div><div class="value" id="observations">128 <span class="unit">条</span></div><div class="caption">近 30 分钟内记录的轨迹</div></div>
-      <div class="metric"><div class="label">1 小时后预计渔获<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17L9 11L13 15L21 6M14 6H21V13"/></svg></div><div class="value" id="point">12.4 <span class="unit">公斤 / 小时</span></div><div class="caption" id="interval">预测范围 8.1–17.8</div></div>
-      <div class="metric"><div class="label">水体浊度<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2Q5 11 5 15A7 7 0 0 0 19 15Q19 11 12 2ZM9 15Q9 18 12 18"/></svg></div><div class="value">8.0 <span class="unit">NTU</span></div><div class="caption">水温 20.5°C · 盐度 32.1 PSU</div></div>
-      <div class="metric"><div class="label">数据状态<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V16M9 19V12M14 19V8M19 19V4"/></svg></div><div class="value" id="freshness">在线</div><div class="caption" id="freshness-detail">数据时间：2026-10-09 10:00</div></div>
-    </section>
     <div class="grid">
       <section class="panel">
         <div class="panel-head"><div><h2>每小时渔获量</h2><div class="caption">选择曲线上的时间，查看每小时渔获量（公斤）。</div></div><output id="inspect-readout" for="inspect" role="status"></output></div>
+        <div class="reading-figure"><strong id="reading-kg"></strong><span>公斤 / 小时</span></div>
         <div class="compare-shoals" role="group" aria-label="对比同一时间的每小时渔获量，选择鱼种查看曲线">
           <button type="button" data-fish="0" aria-pressed="true"><span>鱼种 A</span><strong></strong><small></small></button>
           <button type="button" data-fish="1" aria-pressed="false"><span>鱼种 B</span><strong></strong><small></small></button>
@@ -518,34 +578,28 @@ SOFTWARE.
       </section>
       <section class="panel">
         <div class="panel-head"><div><h2>海区轨迹分布</h2><div class="caption">点选海区查看轨迹数和占比。位置仅作示意。</div></div></div>
-        <div class="map"><svg viewBox="0 0 460 285" role="group" aria-label="海区网格 A 到 F 的观测分布">
-          <title>示意网格。点击海区，或聚焦后按回车选择</title>
-          <path fill="var(--map-current)" opacity=".17" d="M0 0H210C114 58 211 84 186 136S77 167 93 218L144 285H0Z"/>
-          <path fill="var(--map-current)" opacity=".32" d="M0 0H171C89 62 204 85 158 141S29 160 109 285H0Z"/>
-          <g opacity=".22" fill="none" stroke="var(--map-current)" aria-hidden="true">
-            <path d="M0 44H460M0 108H460M0 172H460M0 236H460M56 0V285M120 0V285M184 0V285M248 0V285M312 0V285M376 0V285M440 0V285"/>
-            <path d="M211 0Q148 60 192 91T159 179Q104 215 154 285M234 0Q171 56 206 96T171 193Q134 220 178 285M258 0Q216 44 229 98T201 201Q160 228 204 285"/>
-          </g>
-          <path class="m-land" d="M0 0H136C118 32 89 44 112 74L139 104Q143 133 95 143T54 191L78 230Q96 258 63 285H0Z"/>
-          <path class="m-land" d="M125 188Q140 156 155 175T140 205Q119 209 125 188ZM152 213q15-11 14 2t-14-2Z"/>
-          <g>
-            <rect class="ramp-1" x="220" y="72" width="56" height="48" rx="4" data-area="A" role="button" tabindex="0" aria-pressed="true" aria-label="海区 A"/>
-            <rect class="ramp-3" x="281" y="72" width="56" height="48" rx="4" data-area="B" role="button" tabindex="0" aria-pressed="false" aria-label="海区 B"/>
-            <rect class="ramp-5" x="342" y="72" width="56" height="48" rx="4" data-area="C" role="button" tabindex="0" aria-pressed="false" aria-label="海区 C"/>
-            <rect class="ramp-4" x="220" y="125" width="56" height="48" rx="4" data-area="D" role="button" tabindex="0" aria-pressed="false" aria-label="海区 D"/>
-            <rect class="ramp-2" x="281" y="125" width="56" height="48" rx="4" data-area="E" role="button" tabindex="0" aria-pressed="false" aria-label="海区 E"/>
-            <rect class="ramp-6" x="342" y="125" width="56" height="48" rx="4" data-area="F" role="button" tabindex="0" aria-pressed="false" aria-label="海区 F"/>
-          </g>
-          <g class="area-labels" aria-hidden="true"><text class="strong" x="248" y="102">A</text><text x="309" y="102">B</text><text x="370" y="102">C</text><text x="248" y="155">D</text><text x="309" y="155">E</text><text x="370" y="155">F</text></g>
-          <text x="34" y="60">陆地</text>
-          <text x="220" y="211">各区轨迹数</text>
-          <text id="map-values" x="220" y="234">A 128 · B 82 · C 46 · D 61 · E 104 · F 32</text>
-        </svg></div>
+        <div class="sea-map" role="group" aria-label="模拟海区轨迹分布，位置仅作示意">
+          <span class="chart-key">示意海区　·　轨迹数</span>
+          <button class="site" data-area="A" aria-pressed="false"><span>A</span><strong></strong></button>
+          <button class="site" data-area="B" aria-pressed="false"><span>B</span><strong></strong></button>
+          <button class="site" data-area="C" aria-pressed="false"><span>C</span><strong></strong></button>
+          <button class="site" data-area="D" aria-pressed="false"><span>D</span><strong></strong></button>
+          <button class="site" data-area="E" aria-pressed="false"><span>E</span><strong></strong></button>
+          <button class="site" data-area="F" aria-pressed="false"><span>F</span><strong></strong></button>
+          <span id="map-values" hidden></span>
+          <div class="map-detail" id="area-detail" role="status">海区 A</div>
+        </div>
         <div class="area-register" role="group" aria-label="各海区轨迹数和占比"></div>
-        <div class="map-detail" id="area-detail" role="status">选定区域 A</div>
+
 
       </section>
     </div>
+    <section class="metrics" aria-label="观测概况">
+      <div class="metric"><div class="label"><span class="dot"></span>鱼群轨迹<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12Q12 2 18 12Q12 22 2 12ZM18 12L22 8V16ZM7 11v1"/></svg></div><div class="value" id="observations">128 <span class="unit">条</span></div><div class="caption">近 30 分钟内记录的轨迹</div></div>
+      <div class="metric"><div class="label">1 小时后预计渔获<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17L9 11L13 15L21 6M14 6H21V13"/></svg></div><div class="value" id="point">12.4 <span class="unit">公斤 / 小时</span></div><div class="caption" id="interval">预测范围 8.1–17.8</div></div>
+      <div class="metric"><div class="label">水体浊度<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2Q5 11 5 15A7 7 0 0 0 19 15Q19 11 12 2ZM9 15Q9 18 12 18"/></svg></div><div class="value">8.0 <span class="unit">NTU</span></div><div class="caption">水温 20.5°C · 盐度 32.1 PSU</div></div>
+      <div class="metric"><div class="label">数据状态<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V16M9 19V12M14 19V8M19 19V4"/></svg></div><div class="value" id="freshness">在线</div><div class="caption" id="freshness-detail">数据时间：2026-10-09 10:00</div></div>
+    </section>
   </div>
   <div class="two">
     <section id="review" data-showcase="review" class="panel" hidden>
@@ -719,6 +773,7 @@ SOFTWARE.
   function renderInspect() {
     const index=Number(byId('inspect').value), row=currentRows[index];if(!row)return;
     const [minute,value,kind,low,high]=row, when=minute===0?'现在':(minute>0?'+':'−')+Math.abs(minute)+' min';
+    byId('reading-kg').textContent=Number(value).toFixed(1);
     byId('inspect-readout').textContent=`${minute===0?(mode==='offline'?'最后观测':'当前观测'):when+' · '+kind} · 每小时 ${value} 公斤`+(low===''?'':` · 范围 ${low}–${high}`);
     byId('inspect-readout').toggleAttribute('data-forecast',minute>0);
     byId('inspect').setAttribute('aria-valuetext',byId('inspect-readout').textContent);
@@ -757,9 +812,15 @@ SOFTWARE.
   byId('inspect').addEventListener('input',renderInspect);
   byId('earlier').onclick=()=>{byId('inspect').stepDown();renderInspect();};
   byId('later').onclick=()=>{byId('inspect').stepUp();renderInspect();};
-  byId('trend').addEventListener('click',event=>{
+  function inspectPoint(event){
     const box=byId('trend').getBoundingClientRect(), position=(event.clientX-box.left)/box.width*680;
-    byId('inspect').value=String(Math.max(0,Math.min(currentRows.length-1,Math.round((position-left)/(right-left)*(currentRows.length-1)))));renderInspect();
+    if(!box.width||!currentRows.length)return;
+    const step=Math.max(0,Math.min(currentRows.length-1,Math.round((position-left)/(right-left)*(currentRows.length-1))));
+    if(Number(byId('inspect').value)!==step){byId('inspect').value=String(step);renderInspect();}
+  }
+  byId('trend').addEventListener('click',inspectPoint);
+  byId('trend').addEventListener('pointermove',e=>{
+    if(e.pointerType==='mouse'||e.buttons)inspectPoint(e);
   });
   // Each area takes a fixed share of the selected species' count; choosing one changes no data.
   const areaShare={A:1,B:.64,C:.36,D:.48,E:.81,F:.25};let area='A';
@@ -784,13 +845,18 @@ SOFTWARE.
       button.setAttribute('aria-pressed',String(area===name));
     });
     byId('map-values').textContent=counts.map(([name,count])=>`${name} ${count}`).join(' · ');
-    document.querySelectorAll('[data-area]').forEach(cell=>cell.setAttribute('aria-pressed',String(cell.dataset.area===area)));
+    document.querySelectorAll('[data-area]').forEach((cell,i)=>{
+      const [name,count]=counts[i];
+      cell.setAttribute('aria-pressed',String(name===area));
+      cell.setAttribute('aria-label','海区 '+name+'，'+count+' 条轨迹');
+      cell.querySelector('strong').textContent=count;
+    });
     byId('area-detail').textContent=`选定区域 ${area} · ${chosen} 条 · 占六区合计 ${Math.round(chosen/total*100)}%`;
   }
   document.querySelectorAll('[data-area]').forEach(cell=>{
     const choose=()=>{area=cell.dataset.area;renderArea();};
     cell.addEventListener('click',choose);
-    cell.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();choose();}});
+
   });
   byId('species').addEventListener('change',event=>drawChart(Number(event.target.value)));
   let mode='online', traceStep=0;

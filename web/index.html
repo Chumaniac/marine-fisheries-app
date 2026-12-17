@@ -8,7 +8,7 @@
     </title>
     <meta name="theme-color" content="#101e2b">
     <link rel="preload" href="/fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css?v=37">
+    <link rel="stylesheet" href="/style.css?v=41">
   <!--
 Lucide static 1.93.0 | https://lucide.dev
 ISC License
@@ -212,6 +212,7 @@ SOFTWARE.
       <div class="grid" data-workspace-grid>
         <section class="panel overview-primary-chart" data-workspace="overview">
           <div class="chart-title-row"><div><p class="chart-kicker">观测记录</p><h2>每分钟观测数</h2></div><span id="chart-sample-count" class="chart-meta">未读取数据</span></div>
+          <nav class="field-actions" aria-label="观测后续操作"><a href="#collection-title">登记观测</a><a href="#batch-title">查看批次</a><a href="#operations-title">查看同步状态</a></nav>
           <div class="chart-stage"><div id="chart" role="img" aria-label="当前会话的分钟观测数"></div><div id="chart-empty" class="chart-empty"><svg width="56" height="40" viewBox="0 0 56 40" aria-hidden="true"><path d="M3 34h50M7 34V6M17 28v-8M27 28V12M37 28V17M47 28V8"/></svg><strong id="chart-empty-title">连接后查看实际观测</strong><p id="chart-empty-detail">连接本地会话后，读取当前站点和物种的数据。</p><a class="first-observation" href="#collection-title"><svg aria-hidden="true" focusable="false" class="lucide lucide-plus" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="M12 5v14" /></svg>登记观测</a></div></div><p class="chart-caption">总数按当前读取范围统计；曲线最多显示最近 600 个时间点。</p>
           <dl hidden id="range-summary" aria-label="图中观测记录，时间为 UTC">
             <div><dt>起点 · UTC</dt><dd id="range-first"></dd></div>

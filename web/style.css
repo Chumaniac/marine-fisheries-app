@@ -294,3 +294,43 @@ html[data-active-workspace=overview] .overview-split{display:block;margin:20px a
  #main-content button:hover:not(:disabled){background:var(--muted)}
  #main-content button:is(#connect,[aria-pressed=true]){color:var(--card);background:var(--primary);border-color:var(--primary)}
 }
+:where(button, [role=button], .button, .action) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 160ms, border-color 160ms, color 160ms, opacity 200ms, scale 200ms;
+}
+:is(button, [role=button], .button, .action):not(:disabled, [aria-disabled=true]):active { scale: .98; }
+:is(button, [role=button], .button, .action):is(:disabled, [aria-disabled=true]) { opacity: .4; cursor: not-allowed; }
+:is(button, [role=button], .button, a, input, textarea, select, summary):focus-visible {
+  outline: 3px solid color-mix(in srgb, currentColor 40%, transparent);
+  outline-offset: 3px;
+}
+:is(button, .button, .action) > svg { pointer-events: none; flex-shrink: 0; }
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes enter-content { from { opacity: .45; translate: 0 4px; } }
+  :is([data-workspace].panel, [data-workspace].card, details[open] > .scroll):not([hidden]) { animation: enter-content 180ms ease-out; }
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(button, [role=button], .button, .action) { transition: none; }
+  :is(button, [role=button], .button, .action):not(:disabled, [aria-disabled=true]):active { scale: 1; }
+}
+body .workspace-bar {box-shadow:none;gap:24px}
+.workspace-bar .task-navigation a{border-radius:10px;transition:background .18s,color .18s}
+#main-content :is(button,input:not([type=checkbox],[type=radio]),select,textarea){border-radius:12px;min-height:44px}
+#main-content button{font-weight:600;font-size:14px;box-shadow:0 1px 2px #0001}
+#main-content :is(#connect,#refresh):not(:disabled){background:var(--foreground);color:var(--background);border:0}
+#main-content :is(#connect,#refresh):not(:disabled):hover{opacity:.85}
+#main-content :is(.card,.panel) {border-radius:16px;box-shadow:none}
+#main-content :is(h1,h2){letter-spacing:-.03em;font-weight:600}
+#main-content .field-actions{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:16px 0}
+.field-actions a{display:inline-flex;align-items:center;color:var(--foreground);font-size:14px;text-decoration:none;padding:8px 12px;min-height:42px;border-radius:12px;background:var(--muted)}
+.field-actions a:first-child{background:var(--foreground);color:var(--background)}
+.field-actions a:hover{text-decoration:underline;text-underline-offset:4px}
+#main-content .chart-stage {background:linear-gradient(170deg,transparent,color-mix(in srgb,var(--primary) 5%,transparent));border-radius:12px}
+#main-content .metrics article {border:0;border-radius:0;box-shadow:none;background:transparent;padding:14px}
+#main-content .metrics strong {font-size:clamp(24px,2.7vw,40px);letter-spacing:-.05em}
+#main-content :is(td,th,output) {font-variant-numeric:tabular-nums}
+#main-content tbody tr:hover td{background:var(--muted)}
+#main-content :is(.panel,.card):focus-within{border-color:color-mix(in srgb,var(--primary) 42%,var(--background))}
+@media(min-width:1060px){#main-content .grid{gap:24px}#main-content .intro{padding:22px 0}#main-content .overview-split{gap:32px;align-items:start}}
+@media(max-width:760px){#main-content .field-actions{gap:6px}#main-content .field-actions a{font-size:13px;padding:7px 9px}body .workspace-bar{gap:12px}#main-content .metrics article{padding:8px}}
