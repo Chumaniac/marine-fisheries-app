@@ -580,7 +580,7 @@ SOFTWARE.
         <div class="panel-head"><div><h2>海区轨迹分布</h2><div class="caption">点选海区查看轨迹数和占比。位置仅作示意。</div></div></div>
         <div class="sea-map" role="group" aria-label="模拟海区轨迹分布，位置仅作示意">
           <span class="chart-key">示意海区　·　轨迹数</span>
-          <button class="site" data-area="A" aria-pressed="false"><span>A</span><strong></strong></button>
+          <button class="site" data-area="A" aria-pressed="true"><span>A</span><strong></strong></button>
           <button class="site" data-area="B" aria-pressed="false"><span>B</span><strong></strong></button>
           <button class="site" data-area="C" aria-pressed="false"><span>C</span><strong></strong></button>
           <button class="site" data-area="D" aria-pressed="false"><span>D</span><strong></strong></button>
@@ -823,7 +823,8 @@ SOFTWARE.
     if(e.pointerType==='mouse'||e.buttons)inspectPoint(e);
   });
   // Each area takes a fixed share of the selected species' count; choosing one changes no data.
-  const areaShare={A:1,B:.64,C:.36,D:.48,E:.81,F:.25};let area='A';
+  const areaShare={A:1,B:.64,C:.36,D:.48,E:.81,F:.25};
+  let area=document.querySelector('[data-area][aria-pressed="true"]').dataset.area;
   const areaRows=Object.keys(areaShare).map(name=>{
     const button=document.createElement('button');
     button.type='button';
