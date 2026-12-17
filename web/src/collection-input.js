@@ -9,6 +9,13 @@ export function createCollectionInputGuard(){
  return {get version(){return sequence;},state,ticket:form=>dirty.get(form),
   touch(form,context){if(!forms.has(form)||!context?.scopeHash)return;if(!owner)owner=copy(context);dirty.set(form,++sequence);},
   saved(form,ticket){if(ticket===undefined||dirty.get(form)!==ticket)return;dirty.delete(form);if(!dirty.size){owner=null;review=false;}},
+  // A receipt may update its own order, never a newer edit or a different catch.
+  acceptSources(ticket,submitted,current){
+   if(!submitted?.scopeHash||!submitted.orderId||submitted.scopeHash!==current?.scopeHash||
+      submitted.orderId!==current.orderId||dirty.get('sources')!==ticket)return false;
+   this.saved('sources',ticket);
+   return !dirty.has('catch-form');
+  },
   requireReview(){if(dirty.size)review=true;},
   assert(context){if(state(context).changed)throw Error('输入仍属于先前的工单或来源版本，请先核对当前工单再提交。');},
   ack(context,bindUnassigned=false){if(owner&&owner.scopeHash!==context?.scopeHash)throw Error('账户已变化，不能重新绑定原账户的输入。');if(owner&&owner.orderId!==(context?.orderId??null)&&!(bindUnassigned&&owner.orderId===null))throw Error('输入属于另一份工单，请返回原工单或明确放弃后重新填写。');if(dirty.size){owner=copy(context);review=false;

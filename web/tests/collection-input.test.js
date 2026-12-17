@@ -28,3 +28,21 @@ test('late receipt from before review cannot clear input kept for a new revision
  g.saved('catch-form',g.ticket('catch-form'));
  assert.equal(g.state(next).dirty,0);
 });
+
+test('a source receipt cannot replace another order or a newer catch selection',()=>{
+ const guard=createCollectionInputGuard();
+ guard.touch('sources',a);
+ const ticket=guard.ticket('sources');
+ assert.equal(guard.acceptSources(ticket,a,b),false);
+ assert.equal(guard.acceptSources(ticket,a,{...a,scopeHash:'different'}),false);
+ assert.equal(guard.ticket('sources'),ticket);
+ guard.touch('sources',a);
+ assert.equal(guard.acceptSources(ticket,a,a),false);
+ guard.touch('catch-form',a);
+ assert.equal(guard.acceptSources(guard.ticket('sources'),a,{...a,revision:2}),false);
+ assert.equal(guard.ticket('sources'),undefined);
+ assert.deepEqual(guard.state(a).forms,['catch-form']);
+ guard.clear();guard.touch('sources',a);
+ assert.equal(guard.acceptSources(guard.ticket('sources'),a,{...a,revision:2}),true);
+ assert.equal(guard.state(a).dirty,0);
+});

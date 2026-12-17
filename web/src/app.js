@@ -857,12 +857,23 @@ submit('collection-form',async()=>{
  $('filter-site').value=order.siteId;$('reading-device').value=order.deviceId;$('reading-time').value=$('collection-start').value;$('catch-origin').value=$('collection-start').value;$('area').value=order.siteId;await loadData();await refresh();status('工单已保存，可以录入或关联来源。');return '工单已保存，可以录入或关联来源。';
 });
 action('collection-attach',async()=>{
- const order=currentCollection();if(!order)throw new Error('请先打开工单。');assertCollectionInputs();const sourceInput=collectionInputs.ticket('sources');
+ const order=currentCollection();if(!order)throw new Error('请先打开工单。');assertCollectionInputs();const submitted=collectionInputContext(),sourceInput=collectionInputs.ticket('sources');
  const ids=[...$('collection-sources').selectedOptions].map(option=>option.value),events=ids.map(id=>sourceEvents.find(event=>event.eventId===id));
  if(!events.length||events.some(event=>!event))throw new Error('请选择当前可核对的来源。');
  attachCollectionSources(order,events);
  const response=await api('/v1/collection-orders/'+encodeURIComponent(order.id)+'/sources',{method:'POST',body:JSON.stringify({requestId:crypto.randomUUID(),expectedRevision:order.revision,sources:events.map(event=>({eventId:event.eventId,revision:event.revision}))})});
- const updated=await putServerCollection(response.order);if(!updated)return;collectionInputs.saved('sources',sourceInput);renderCollectionInputGuard();for(const option of $('catch-sources').options)option.selected=updated.sources.some(source=>source.eventId===option.value);status('来源已关联到服务器工单，未创建新观测。');
+ if(!submitted||actor?.scopeHash!==submitted.scopeHash||currentCollection()?.id!==order.id||response.order.id!==order.id)return;
+ if(currentCollection().revision>response.order.revision){status('工单已有更新，请核对最新来源。');return;}
+ const updated=await putServerCollection(response.order);
+ if(!updated||currentCollection()?.id!==updated.id||currentCollection().revision!==updated.revision)return;
+ const applySelection=collectionInputs.acceptSources(sourceInput,submitted,collectionInputContext());
+ renderCollectionInputGuard();
+ if(applySelection){
+  const linked=new Set(updated.sources.map(source=>source.eventId));
+  for(const option of $('catch-sources').options)option.selected=linked.has(option.value);
+  renderCatchSources();
+ }
+ status(applySelection?'来源已关联到服务器工单，未创建新观测。':'来源已关联，保留了你正在编辑的内容。请核对后再提交。');
 });
 async function collectionNoPending(order){const pending=scopedItems(await transact('queue',s=>s.getAll()),actor);if(collectionWriting||syncing||pending.some(item=>item.collectionId===order.id))throw new Error('本工单还有待同步或在途操作，请先核对。');}
 action('collection-close',async()=>{const order=currentCollection();if(!order)return;if(collectionInputs.state(collectionInputContext()).dirty)throw Error('还有未提交输入，请先保存，或明确放弃后再结束工单。');await collectionNoPending(order);const response=await api('/v1/collection-orders/'+encodeURIComponent(order.id)+'/close',{method:'POST',body:JSON.stringify({requestId:crypto.randomUUID(),expectedRevision:order.revision})});await putServerCollection(response.order);status('工单已结束，记录保留在服务器。');});
