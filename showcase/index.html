@@ -41,7 +41,6 @@
     .theme-toggle[data-shows=dark] .sun{display:block}
 
     main{max-width:1264px;margin:auto;padding:32px 24px 64px}
-    .hero{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;margin-bottom:24px}
     h1{margin:0 0 8px;font-size:30px;font-weight:550;line-height:1.25;letter-spacing:-.04em}
     h2{margin:0;font-size:16px;font-weight:550}
     p{margin:8px 0}
@@ -192,9 +191,6 @@
       .metric .unit{margin:8px 0}
     }
     @media(max-width:650px){
-      .hero{grid-template-columns:1fr auto;align-items:start;gap:8px;margin-bottom:12px}
-      .hero .trial-note{margin-top:8px}
-      .hero .intro{max-width:100%}
       .trial-note{padding:0;background:none}
       .view-navigation a{font-size:13px}
       .controls[role=group] .control-label{margin:0 0 8px}
@@ -224,7 +220,6 @@
     @media(min-width:851px){
       .toolbar {padding-bottom:8px}
       .metrics .metric {padding:20px}
-      .hero {margin-bottom:12px}
       .panel {border-radius:12px}
     }
     .panel-head .caption {margin-top:6px;line-height:1.7;font-size:13px}
@@ -242,12 +237,7 @@
       header .view-navigation{border:0;margin:0 0 0 32px;gap:8px}
       header .view-navigation a{font-size:14px;min-height:40px;padding:0 16px;border:0;border-radius:10px}
       header .view-navigation a:is(:hover,[aria-current]){background:var(--hover);color:var(--accent)}
-      .hero:not([hidden]){display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;
-        padding:24px 32px;gap:24px;border-radius:16px;margin-bottom:24px;
-        background:color-mix(in srgb,var(--ink) 60%,var(--accent));color:var(--surface)}
-      .hero h1{font-size:30px;font-weight:650;letter-spacing:-.02em;margin:4px 0}
-      .hero .trial-note,.hero .intro{padding:0;background:none;color:inherit;margin:0;opacity:.9}
-      .hero .trial-note{font-size:12px;letter-spacing:.14em}
+
 
       #review-link{background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:600}
       #review-link:hover{background:var(--hover)}
@@ -272,10 +262,7 @@
       header .view-navigation a{justify-content:center;padding:0 4px;font-size:13px}
       .metrics{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
       .metrics .metric{padding:14px}
-      .hero:not([hidden]){padding:20px;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-      .hero h1{font-size:24px}
 
-      .hero .intro{display:none}
       .toolbar{gap:10px}
       .controls[role=group]{display:flex}
       .controls[role=group] .control-label{margin:0 12px 0 0}
@@ -286,22 +273,13 @@
       #freshness{line-height:1.6}
     }
     @media(max-width:500px){
-      .hero:not([hidden]){justify-content:space-between;padding:16px;gap:8px}
-      .hero h1{font-size:21px}
 
     }
 
     @media screen {
-      .hero:not([hidden]){min-height:144px;border-radius:18px;gap:32px}
 
-      .hero .intro{max-width:28em;line-height:1.7}
-      .vessel{position:absolute;right:4%;width:184px;height:auto;filter:drop-shadow(0 9px 8px color-mix(in srgb,black 10%,transparent))}
-      .hero:not([hidden]){padding-right:265px;background:color-mix(in srgb,var(--surface) 50%,var(--hover));color:var(--ink)}
       #review-link{white-space:nowrap;background:var(--ink);color:var(--surface);padding:12px 20px}
       #review-link:hover{background:var(--accent);color:var(--on-accent)}
-      .hero .trial-note{letter-spacing:.04em;color:var(--accent);font-weight:600}
-      .hero .intro{color:var(--muted);font-size:14px}
-      .hero h1{font-size:clamp(26px,3vw,36px);font-weight:600;letter-spacing:-.02em}
       .metrics{font-variant-numeric:tabular-nums}
       .metric .label svg{opacity:.65}
       main .panel,.metrics{border:0;box-shadow:0 4px 22px color-mix(in srgb,var(--ink) 4%,transparent)}
@@ -316,19 +294,9 @@
       .panel-head h2{letter-spacing:.02em}
       #inspect-readout{font-variant-numeric:tabular-nums}
     }
-    @media screen and (max-width:900px) {
 
-
-      .hero:not([hidden]){min-height:116px;gap:12px}
-      .hero .intro{max-width:22em}
-      .hero:not([hidden]){padding-right:158px}
-      .vessel{width:152px;right:1%}
-    }
     @media screen and (max-width:600px) {
 
-      .hero:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;padding:18px 16px;gap:10px}
-      .vessel{width:44%;max-width:184px;right:1%;top:50%;transform:translateY(-50%)}
-      .hero h1{font-size:clamp(18px,5vw,23px);margin-bottom:0}
       .metric .label svg{width:16px}
       .metrics .metric{padding:16px 12px}
       .metric .label{font-size:12px;gap:4px}
@@ -397,15 +365,105 @@
       .compare-shoals button{padding:10px 8px;gap:4px;line-height:1.4}
       .compare-shoals small{font-size:11px}
       .catch-note{padding:16px}
-      .hero:not([hidden]){padding-right:40%}
-      .hero .vessel{max-width:42%}
     }
       .window-values{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0 8px}
     .window-values div{flex:1;min-width:48px}
     .window-values dt{font-size:12px;color:var(--muted)}
     .window-values dd{margin:4px 0 0;font-size:21px;line-height:1.3;font-weight:550;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
     .catch-note button{margin-block:4px}
+      .hero:not([hidden]),.station,.plot-switch,.plot-switch button{display:flex;align-items:center;gap:12px}
+    .hero:not([hidden]){justify-content:space-between;flex-wrap:wrap;margin:24px 0 16px;padding:0;background:none;border:0;box-shadow:none}
+    .station h1{margin:0;font-size:clamp(23px,3vw,30px);letter-spacing:-.035em}
+    .station .trial-note{background:var(--hover);border-radius:6px;font-size:12px;padding:4px 8px;margin:0;color:var(--accent)}
+    #review-link{display:inline-flex;align-items:center;min-height:40px;background:var(--ink);color:var(--surface);padding:0 16px;text-decoration:none;border-radius:8px;font-size:14px}
+    #overview .grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(330px,1fr);gap:20px;align-items:start}
+    #overview .metrics{background:transparent;gap:12px;box-shadow:none;overflow:visible;border:0}
+    #overview .metric{background:var(--surface);border:1px solid var(--line);padding:20px;border-radius:10px}
+    #overview .panel{border:1px solid var(--line);border-radius:12px;box-shadow:none}
+    #overview .panel-head{gap:12px;flex-wrap:wrap;padding:20px 24px}
+    #overview .chart-wrap{padding-inline:12px}
+    .plot-switch{justify-content:flex-end;padding:0 20px}
+    .plot-switch button{font:500 13px var(--font);color:var(--muted);background:none;border:0;gap:6px;min-height:36px;cursor:pointer}
+    .plot-switch button[aria-pressed=true]{color:var(--accent);background:var(--hover)}
+    .peer-line{display:none;fill:none;stroke-width:2.4}
+    .show-history .peer-line{display:block}
+    .fish-0{stroke:var(--map-current);stroke-dasharray:10 4}
+    .fish-1{stroke:var(--chart-forecast);stroke-dasharray:4 4}
+    .fish-2{stroke:var(--muted);stroke-dasharray:12 4 2 4}
+    #overview:has(.show-history) .compare-shoals [aria-pressed=false] span::before{content:"";display:inline-block;width:18px;margin:0 6px 3px 0;border-top:2px dashed var(--map-current)}
+    #overview:has(.show-history) .compare-shoals [data-fish="1"][aria-pressed=false] span::before{border-color:var(--chart-forecast)}
+    #overview:has(.show-history) .compare-shoals [data-fish="2"][aria-pressed=false] span::before{border-color:var(--muted)}
+    .area-register{display:grid;gap:4px;padding:16px}
+    .area-register button{display:grid;grid-template-columns:52px 1fr 104px;gap:10px;align-items:center;text-align:left;padding:10px 12px;min-height:44px;border:0;background:none;color:var(--muted);font-size:13px;border-radius:7px;cursor:pointer}
+    .area-register button:is(:hover,[aria-pressed=true]){background:var(--hover);color:var(--ink)}
+    .area-register strong{text-align:right;font-weight:550;font-variant-numeric:tabular-nums}
+    .area-register meter{min-width:0;width:100%;height:12px;border:0;background:none}
+    .area-register meter::-webkit-meter-bar{border:0;background:var(--surface-2)}
+    .area-register meter::-webkit-meter-optimum-value{background:var(--chart-history);border-radius:6px}
+    .area-register meter::-moz-meter-bar{background:var(--chart-history)}
+    #overview .catch-note{padding:16px 24px}
+    @media(max-width:950px){
+      #overview .grid{grid-template-columns:minmax(0,1fr)}
+      #overview .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #overview .metric{padding:14px}
+    }
+    @media(max-width:580px){
+      .station{gap:6px}.station .trial-note{padding:4px}
+      .hero:not([hidden]){gap:8px;margin:16px 0}#review-link{padding:0 10px;font-size:12px}
+      #overview .panel-head,#overview .catch-note{padding:16px}
+      #overview .chart-wrap{padding:0}
+      #overview .compare-shoals{margin-inline:12px}
+      #overview .compare-shoals button{display:flex;flex-wrap:wrap;padding:8px;gap:4px}
+      .plot-switch{padding-inline:12px}.plot-switch button{min-height:44px}
+    }
   </style>
+<!--
+Lucide static 1.93.0 | https://lucide.dev
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+—-
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
 </head>
 <body>
 <a class="skip" href="#main">跳转到内容</a>
@@ -420,8 +478,7 @@
 </header>
 <main id="main">
   <section class="hero">
-    <div><p class="trial-note">模拟数据</p><h1>渔获观测</h1><p class="intro">在曲线上选择时间，对比三种鱼的每小时渔获量。</p></div>
-    <img class="vessel" src="./vessel.webp" width="240" height="192" alt="">
+    <div class="station"><h1>渔获观测</h1><span class="trial-note">模拟数据</span></div>
     <a href="#review" id="review-link">查看待复核样本</a>
   </section>
   <p id="page-error" class="status weak" role="alert" hidden>页面出错了，刷新后再试。</p>
@@ -441,15 +498,19 @@
     </section>
     <div class="grid">
       <section class="panel">
-        <div class="panel-head"><div><h2>每小时渔获量</h2><div class="caption">按相同作业条件折算，单位为公斤。</div></div><output id="inspect-readout" for="inspect" role="status"></output></div>
+        <div class="panel-head"><div><h2>每小时渔获量</h2><div class="caption">选择曲线上的时间，查看每小时渔获量（公斤）。</div></div><output id="inspect-readout" for="inspect" role="status"></output></div>
         <div class="compare-shoals" role="group" aria-label="对比同一时间的每小时渔获量，选择鱼种查看曲线">
           <button type="button" data-fish="0" aria-pressed="true"><span>鱼种 A</span><strong></strong><small></small></button>
           <button type="button" data-fish="1" aria-pressed="false"><span>鱼种 B</span><strong></strong><small></small></button>
           <button type="button" data-fish="2" aria-pressed="false"><span>鱼种 C</span><strong></strong><small></small></button>
         </div>
+        <div class="plot-switch"><button id="compare-history" aria-pressed="false" type="button"><svg aria-hidden="true" focusable="false" class="lucide lucide-chart-no-axes-combined" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 16v5" /><path d="M16 14.639V21" /><path d="M20 10.656V21" /><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" /><path d="M4 18.463V21" /><path d="M8 14.656V21" /></svg>对照三种鱼的历史曲线</button></div>
         <div class="chart-wrap"><svg id="trend" viewBox="0 0 680 300" role="img" aria-label="每小时渔获量的历史与预测曲线" aria-describedby="observation-summary"></svg></div>
         <div class="legend" id="trend-legend"><span><i class="swatch"></i>历史</span><span><i class="swatch pred"></i>预测</span><span><i class="swatch band"></i>预测范围</span></div>
         <div class="inspect"><label for="inspect">选择时间</label><div class="time-controls"><button id="earlier" type="button" aria-label="前 15 分钟">←</button><input id="inspect" type="range" min="0" max="10" step="1" value="6"><button id="later" type="button" aria-label="后 15 分钟">→</button></div></div>
+        <section class="catch-note" aria-labelledby="change-title"><h3 id="change-title">过去 90 分钟</h3><dl class="window-values"><div><dt>最低</dt><dd id="low-value"></dd></div><div><dt>平均</dt><dd id="mean-value"></dd></div><div><dt>最高</dt><dd id="high-value"></dd></div></dl><p id="change-summary"></p>
+          <button type="button" id="jump-low">查看最低点</button><button type="button" id="jump-peak">查看最高点</button><button type="button" id="jump-current">回到最近观测</button>
+        </section>
         <div class="panel-body">
           <button type="button" id="export-trend"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>下载渔情表（CSV）</button>
           <details><summary>查看趋势数据表</summary><div class="table-scroll"><table><caption class="sr-only">曲线对应的数值</caption><thead><tr><th>相对时间</th><th>公斤 / 小时</th><th>类型</th><th>范围下限</th><th>范围上限</th></tr></thead><tbody id="chart-data"></tbody></table></div></details>
@@ -461,6 +522,10 @@
           <title>示意网格。点击海区，或聚焦后按回车选择</title>
           <path fill="var(--map-current)" opacity=".17" d="M0 0H210C114 58 211 84 186 136S77 167 93 218L144 285H0Z"/>
           <path fill="var(--map-current)" opacity=".32" d="M0 0H171C89 62 204 85 158 141S29 160 109 285H0Z"/>
+          <g opacity=".22" fill="none" stroke="var(--map-current)" aria-hidden="true">
+            <path d="M0 44H460M0 108H460M0 172H460M0 236H460M56 0V285M120 0V285M184 0V285M248 0V285M312 0V285M376 0V285M440 0V285"/>
+            <path d="M211 0Q148 60 192 91T159 179Q104 215 154 285M234 0Q171 56 206 96T171 193Q134 220 178 285M258 0Q216 44 229 98T201 201Q160 228 204 285"/>
+          </g>
           <path class="m-land" d="M0 0H136C118 32 89 44 112 74L139 104Q143 133 95 143T54 191L78 230Q96 258 63 285H0Z"/>
           <path class="m-land" d="M125 188Q140 156 155 175T140 205Q119 209 125 188ZM152 213q15-11 14 2t-14-2Z"/>
           <g>
@@ -473,13 +538,12 @@
           </g>
           <g class="area-labels" aria-hidden="true"><text class="strong" x="248" y="102">A</text><text x="309" y="102">B</text><text x="370" y="102">C</text><text x="248" y="155">D</text><text x="309" y="155">E</text><text x="370" y="155">F</text></g>
           <text x="34" y="60">陆地</text>
-          <text x="220" y="220">颜色越深，观测到的轨迹越多</text>
-          <text id="map-values" x="220" y="240">A 128 · B 82 · C 46 · D 61 · E 104 · F 32</text>
+          <text x="220" y="211">各区轨迹数</text>
+          <text id="map-values" x="220" y="234">A 128 · B 82 · C 46 · D 61 · E 104 · F 32</text>
         </svg></div>
+        <div class="area-register" role="group" aria-label="各海区轨迹数和占比"></div>
         <div class="map-detail" id="area-detail" role="status">选定区域 A</div>
-        <section class="catch-note" aria-labelledby="change-title"><h3 id="change-title">过去 90 分钟</h3><dl class="window-values"><div><dt>最低</dt><dd id="low-value"></dd></div><div><dt>平均</dt><dd id="mean-value"></dd></div><div><dt>最高</dt><dd id="high-value"></dd></div></dl><p id="change-summary"></p>
-          <button type="button" id="jump-low">查看最低点</button><button type="button" id="jump-peak">查看最高点</button><button type="button" id="jump-current">回到最近观测</button>
-        </section>
+
       </section>
     </div>
   </div>
@@ -586,6 +650,13 @@
     return {value,delta};
   }
   const views=[];
+  const compareHistory=byId('compare-history');
+  compareHistory.onclick=()=>{
+    const enabled=compareHistory.getAttribute('aria-pressed')!=='true';
+    compareHistory.setAttribute('aria-pressed',String(enabled));
+    byId('trend').classList.toggle('show-history',enabled);
+    byId('trend').setAttribute('aria-describedby',enabled?'observation-summary compare-history':'observation-summary');
+  };
   function buildView(item,offline) {
     const path=(values,offset)=>values.map((v,i)=>`${i?'L':'M'}${x(i+offset).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
     const low=item.forecast.map(v=>Math.max(0,v-(item.point-item.lower))), high=item.forecast.map(v=>v+(item.upper-item.point));
@@ -598,6 +669,10 @@
       markup+=`<path class="c-forecast" d="${path(item.forecast,6)}"/>`;
     }
     markup+=`<path class="catch-area" d="${path(item.history,0)} L${x(6)},${lower} H${left} Z"/>`;
+    // Shared axes, measured points only. Never extend other series into the forecast.
+    series.forEach((other,id)=>{
+      if(other!==item)markup+=`<path class="peer-line fish-${id}" d="${path(other.history,0)}"/>`;
+    });
     markup+=`<path class="c-history" d="${path(item.history,0)}"/>`;
     item.history.forEach((v,i)=>{markup+=`<circle class="c-history-point" cx="${x(i)}" cy="${y(v)}" r="3.5"/>`;});
     if(!offline)item.forecast.slice(1).forEach((v,i)=>{markup+=`<circle class="c-forecast-point" cx="${x(i+7)}" cy="${y(v)}" r="3.5"/>`;});
@@ -688,9 +763,26 @@
   });
   // Each area takes a fixed share of the selected species' count; choosing one changes no data.
   const areaShare={A:1,B:.64,C:.36,D:.48,E:.81,F:.25};let area='A';
+  const areaRows=Object.keys(areaShare).map(name=>{
+    const button=document.createElement('button');
+    button.type='button';
+    const label=document.createElement('span'), bar=document.createElement('meter'), value=document.createElement('strong');
+    label.textContent='海区 '+name;
+    bar.min=0;bar.max=1;bar.setAttribute('aria-hidden','true');
+    button.append(label,bar,value);
+    button.onclick=()=>{ area=name; renderArea(); };
+    document.querySelector('.area-register').append(button);
+    return {button,bar,value};
+  });
   function renderArea() {
     const item=series[Number(byId('species').value)], counts=Object.entries(areaShare).map(([name,share])=>[name,Math.round(item.count*share)]);
     const total=counts.reduce((sum,[,count])=>sum+count,0), chosen=counts.find(([name])=>name===area)[1];
+    counts.forEach(([name,count],i)=>{
+      const {button,bar,value}=areaRows[i];
+      bar.value=count/total;
+      value.textContent=count+' 条 · '+Math.round(bar.value*100)+'%';
+      button.setAttribute('aria-pressed',String(area===name));
+    });
     byId('map-values').textContent=counts.map(([name,count])=>`${name} ${count}`).join(' · ');
     document.querySelectorAll('[data-area]').forEach(cell=>cell.setAttribute('aria-pressed',String(cell.dataset.area===area)));
     byId('area-detail').textContent=`选定区域 ${area} · ${chosen} 条 · 占六区合计 ${Math.round(chosen/total*100)}%`;
