@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {retryable,retryDelay,usableSnapshot,deliverPending,scopedItems} from '../src/network.js';
+import {retryable,retryDelay,usableDashboard,queueDrain,usableSnapshot,deliverPending,scopedItems} from '../src/network.js';
 
 test('scope selection fails closed for incomplete and nonfinite identities',()=>{
  const unbound={requestId:'unbound'};
@@ -88,4 +88,50 @@ test('a retained rejection in one persisted order does not block another order o
   const blocked={...first,batchId:changed.batchId,dependencies:changed.batchId?['/v1/catches','collection:one','shared']:first.dependencies};let calls=0;
   await deliverPending([blocked,changed],{now:1000,send:async()=>calls++,remove:async()=>{},save:async()=>{}});assert.equal(calls,0);
  }
+});
+
+test('invalid stored timestamps cannot masquerade as a fresh snapshot',()=>{
+ for(const saved of ['100',null,-1,10.2])assert.equal(usableSnapshot({saved},200),false);
+});
+test('do not dispatch the same stored request twice or continue after scope loss',async()=>{
+ const requests=[],removed=[];
+ const queue=['a','a','b','c'].map(requestId=>({requestId,body:{requestId},dependencies:[requestId]}));
+ await deliverPending(queue,{send:async body=>requests.push(body.requestId),remove:async id=>removed.push(id),
+   save:async()=>assert.fail(),active:()=>requests.length<2});
+ assert.deepEqual(requests,['a','b']);
+ assert.deepEqual(removed,requests);
+});
+
+test('offline data must match the current actor, query and snapshot lifetime',()=>{
+ const actor={scopeHash:'a',subject:'operator',tenant:'one',expiresAt:100000};
+ const snapshot={saved:100,data:{tenant:'one',siteId:'dock',speciesId:'cod',batches:[]}};
+ const valid=(item,who=actor,now=150)=>usableDashboard(item,who,'dock','cod',now);
+ assert.equal(valid(snapshot),true);
+ assert.equal(valid(snapshot,{...actor,tenant:'two'}),false);
+ assert.equal(valid(snapshot,{...actor,expiresAt:0}),false);
+ assert.equal(valid(snapshot,actor,86400100),false);
+ assert.equal(valid({...snapshot,data:{...snapshot.data,siteId:'another'}}),false);
+ assert.equal(valid({...snapshot,data:{...snapshot.data,speciesId:'other'}}),false);
+});
+test('two tabs and overlapping reconnects read the queue under one lock',async()=>{
+ let work=['first'],tail=Promise.resolve(),resume,entered;
+ const start=new Promise(resolve=>{entered=resolve;});
+ const pause=new Promise(resolve=>{resume=resolve;});
+ const sent=[];
+ const locks={request(name,fn){assert.equal(name,'marine-local-v1:queue');tail=tail.then(fn);return tail;}};
+ async function drain(){
+   const snapshot=work.slice();
+   if(!sent.length){entered();await pause;}
+   for(const item of snapshot){sent.push(item);work=work.filter(value=>value!==item);}
+ }
+ const a=queueDrain(drain,locks),b=queueDrain(drain,locks);
+ const first=a();await start;work.push('second');
+ const more=Array.from({length:30},()=>a());
+ const other=b();resume();await Promise.all([first,other,...more]);
+ assert.deepEqual(sent,['first','second']);
+});
+test('a failed storage read releases the pending sync',async()=>{
+ let calls=0;
+ const run=queueDrain(async()=>{if(++calls===1)throw Error('storage');});
+ await assert.rejects(run(),/storage/);await run();assert.equal(calls,2);
 });

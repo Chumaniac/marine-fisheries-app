@@ -7,8 +7,32 @@ export function retryDelay(attempt,retryAfter=0,random=Math.random) {
   return Math.max(Math.max(0,retryAfter)*1000,random()*Math.min(300000,2000*2**Math.min(Math.max(0,attempt),8)));
 }
 export function usableSnapshot(snapshot,now=Date.now()) {
-  return Boolean(snapshot&&now>=snapshot.saved&&now-snapshot.saved<86400000);
+  return Boolean(snapshot&&Number.isSafeInteger(snapshot.saved)&&snapshot.saved>=0&&now>=snapshot.saved&&now-snapshot.saved<86400000);
 }
+export function usableDashboard(snapshot,actor,site,species,now=Date.now()){
+ const data=snapshot?.data;
+ return usableSnapshot(snapshot,now)&&validQueueActor(actor,now)&&data?.tenant===actor.tenant&&
+   data.siteId===site&&data.speciesId===species&&Array.isArray(data.batches);
+}
+
+// A burst of online, timer and manual requests needs at most one follow-up
+// read. Take the origin lock before reading IndexedDB, never after it.
+export function queueDrain(drain,locks){
+ let pending,again=false;
+ return function request(){
+   if(pending){again=true;return pending;}
+   const run=async()=>{
+     do{
+       again=false;
+       if(locks)await locks.request('marine-local-v1:queue',drain);
+       else await drain();
+     }while(again);
+   };
+   pending=Promise.resolve().then(run).finally(()=>{pending=undefined;});
+   return pending;
+ };
+}
+
 export function validQueueActor(actor,now=Date.now()) {
   return Boolean(actor&&Number.isFinite(now)&&Number.isFinite(actor.expiresAt)&&
     Number.isFinite(actor.expiresAt*1000)&&actor.expiresAt*1000>now&&
@@ -41,9 +65,14 @@ export function dependencyBarriers(item){
  // Preserve generic legacy barriers for records whose binding cannot be established.
  return Array.isArray(item.dependencies)?[...new Set([...effective,...item.dependencies.filter(key=>typeof key==='string'&&key.length>0)])]:effective;
 }
-export async function deliverPending(items,{send,remove,save,now=Date.now(),random=Math.random}) {
-  const blocked=new Set();
+export async function deliverPending(items,{send,remove,save,active=()=>true,now=Date.now(),random=Math.random}) {
+  const blocked=new Set(),visited=new Set();
   for (const item of items) {
+    if(!active())break;
+    if(item.requestId){
+      if(visited.has(item.requestId))continue;
+      visited.add(item.requestId);
+    }
     const dependencies=deliveryDependencies(item);
     if(item.blocked||dependencies.some(key=>blocked.has(key))){for(const key of dependencyBarriers(item))blocked.add(key);continue;}
     if(!validDeliveryMetadata(item)){

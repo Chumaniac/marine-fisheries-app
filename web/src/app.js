@@ -8,7 +8,7 @@ import {collectionJourney} from './collection-journey.js';
 import {serverCollection,deliverKnownOnce} from './server-collection.js';
 import {COLLECTION_LIMITS,ownedCollection,sourceReference,createCollection,attachCollectionSources,guardCollection,collectionResult,collectionTimeline} from './collection.js';
 import {projectBatches,prepareTransformParents,transformParentProblem,rebaseTransition,rebaseTransfer,transitions,stateNames,orgNames,describeResult,observationFreshness,batchDisposition} from './workflows.js';
-import {deliverPending,usableSnapshot,scopedItems,validQueueActor,responseErrorMessage} from './network.js';
+import {deliverPending,usableDashboard,queueDrain,scopedItems,validQueueActor,responseErrorMessage} from './network.js';
 import {queueOverview,queueDiagnostics,MAX_DIAGNOSTIC_INPUT,operationLabel} from './queue-view.js';
 import {createQualityCheck,qualityIssues} from './data-quality.js';
 import {createAcceptanceReview,acceptanceIssues,evidencePolicies} from './collection-acceptance.js';
@@ -126,13 +126,18 @@ async function api(path,options={}){
  const cancel=()=>controller.abort();if(signal?.aborted)cancel();else signal?.addEventListener('abort',cancel,{once:true});
  try{const response=await fetch(path,{...fetchOptions,credentials:'same-origin',signal:controller.signal,headers:{...(options.body instanceof FormData?{}:{'Content-Type':'application/json'}),...(boundScope?{'X-Marine-Scope':boundScope}:{}),...options.headers}});let body;try{body=await response.json();}catch{body={code:'INVALID_RESPONSE'};}if(boundScope&&actor?.scopeHash!==boundScope){const error=new Error('会话已切换，忽略旧响应');error.status=409;throw error;}if(!response.ok){const error=new Error(responseErrorMessage(response.status,body));error.status=response.status;error.code=body?.code;error.retryAfter=Number(response.headers.get('Retry-After'))||0;if((error.status===401||(error.status===403&&body?.detail==='Session scope changed'))&&!identityRoute)await dropActor();throw error;}failures=0;rtt=.7*rtt+.3*(performance.now()-started);mode=rtt>1500?'weak':'normal';return body;}catch(error){if(signal?.aborted)throw error;if(!error.status||[408,429,502,503,504].includes(error.status))failures++;if(failures>=3)markOffline();throw error;}finally{clearTimeout(timeout);signal?.removeEventListener('abort',cancel);}
 }
-function draw(data,cached=false){
+function showCached(snapshot){
+ if(!usableDashboard(snapshot,actor,$('filter-site').value,$('filter-species').value))return false;
+ draw(snapshot.data,true,snapshot.saved);
+ return true;
+}
+function draw(data,cached=false,saved){
  serverDashboard=data;batchPageCached=cached;forecastStale=cached||mode==='offline'||navigator.onLine===false;
  visibleBatches=projectBatches(data.batches,pendingProjection.filter(item=>!item.deliveryResult),actor);
  data={...data,batches:visibleBatches};renderBatchPage();
  overviewOwner=actor?.scopeHash;lastOverview=data;if(workspaces.current==='overview')paintOverview(data);
  const selected=$('batch-list').value||evidenceSelection?.batchId;$('batch-list').replaceChildren(...data.batches.map(b=>{const option=document.createElement('option');option.value=b.batchId;option.textContent=`${b.batchId} · ${stateNames[b.state]||b.state}${b.openColdIssues?' · 暂停送达':''}${b.localConflict?'（需处理冲突）':b.localPending?'（待同步）':''}`;return option;}));if(data.batches.some(b=>b.batchId===selected))$('batch-list').value=selected;else if(selected)resetBatchTrace();currentEvidence=evidenceSelection?.batchId===$('batch-list').value?evidenceSelection.evidenceId:undefined;renderTransformParents();if(cached)traceContext=null;renderBatchDisposition();
- status(cached?'正在查看本机保存的观测。重新连接并刷新后可查看预测。':`${mode==='weak'?'弱网':'已连接'} · ${observationFreshness(data)} · 服务端待投递 ${data.pendingEvents}${pendingProjection.some(i=>i.blocked)?' · 有操作需处理，请展开待同步操作':''}`);
+ status(cached?'离线快照 · '+new Date(saved).toLocaleString('zh-CN')+' 保存，24 小时内可用。联网刷新后再核对预测。':`${mode==='weak'?'弱网':'已连接'} · ${observationFreshness(data)} · 服务端待投递 ${data.pendingEvents}${pendingProjection.some(i=>i.blocked)?' · 有操作需处理，请展开待同步操作':''}`);
 }
 function renderOverviewScope(data){
  const same=data&&data.siteId===$('filter-site').value&&data.speciesId===$('filter-species').value;
@@ -253,8 +258,7 @@ async function refresh({preserveOnError=false}={}){
   if(preserveOnError){status('批次列表未更新，当前页和选择已保留，请恢复连接后重试。');return false;}
   const snapshot=await transact('snapshots',s=>s.get(key));
   if(!current())return false;
-  if(usableSnapshot(snapshot))draw(snapshot.data,true);
-  else{showMissingDashboard();status(`当前观测无有效缓存，工单与待同步记录仍保留：${error.message}`);}
+  if(!showCached(snapshot)){showMissingDashboard();status(`当前观测无有效缓存，工单与待同步记录仍保留：${error.message}`);}
   return false;
  }finally{
   if(dashboardController===controller)dashboardController=null;
@@ -303,7 +307,18 @@ $('queue-list').addEventListener('change',()=>{
  const id=$('queue-list').value;
  showQueueDetail(queueOverview(pendingProjection,actor).rows.find(row=>row.requestId===id),'请选择一条记录。');
 });
-async function syncQueue(){if(syncing||!validQueueActor(actor))return;syncing=true;const current=actor;try{const queue=scopedItems(await transact('queue',s=>s.getAll()),current);await deliverPending(queue,{send:async(body,item)=>{if(item.file&&(!(item.file instanceof Blob)||item.file.size>256*1024)){const error=new Error('文件队列大小不合法');error.status=413;throw error;}let payload=JSON.stringify(body);if(item.file){payload=new FormData();payload.append('file',item.file);}const sendBusiness=async()=>{if(item.collectionServer){const latest=serverCollection(await api('/v1/collection-orders/'+encodeURIComponent(item.collectionId)),current);guardCollection({...latest,records:latest.records.filter(row=>row.requestId!==item.requestId)},current,item.path,body,registeredDevices,sourceEvents);}return api(item.path||'/v1/batches',{method:item.method||'POST',body:payload,scopeHash:current.scopeHash});};const result=item.collectionId||item.path==='/v1/collection-orders'?await deliverKnownOnce(item,{send:sendBusiness,persist:queued=>transact('queue',s=>s.put(queued)),link:received=>receiveCollection(item,received)}):await sendBusiness();operationReplies.set(item.requestId,result);if(operationReplies.size>100)operationReplies.delete(operationReplies.keys().next().value);if(item.path==='/v1/collection-orders')status('工单已保存到服务器。');else $('trace-result').textContent=describeResult(result);if(result.evidenceId){const batchId=item.batchId||decodeURIComponent((item.path||'').match(/^\/v1\/batches\/([^/]+)/)?.[1]||'');evidenceSelection={batchId,evidenceId:result.evidenceId};currentEvidence=$('batch-list').value===batchId?result.evidenceId:undefined;await transact('identity',s=>s.put(evidenceSelection,'evidence:'+current.scopeHash));}},remove:id=>transact('queue',s=>s.delete(id)),save:item=>transact('queue',s=>s.put(item))});if(actor?.scopeHash!==current.scopeHash)return;const remaining=scopedItems(await transact('queue',s=>s.getAll()),actor);pendingProjection=remaining;$('pending').textContent=String(remaining.length);renderQueue();if(remaining.some(x=>x.blocked))status('当前账户存在需处理的同步冲突，记录已保留。');}finally{syncing=false;renderCollection();}}
+const syncQueue=queueDrain(drainQueue,navigator.locks);
+async function drainQueue(){
+ if(disposed||!validQueueActor(actor))return;
+ syncing=true;
+ const current=actor;
+ const active=()=>!disposed&&actor===current&&validQueueActor(current);
+ try{
+   const queue=scopedItems(await transact('queue',s=>s.getAll()),current);
+   await deliverPending(queue,{active,send:async(body,item)=>{if(item.file&&(!(item.file instanceof Blob)||item.file.size>256*1024)){const error=new Error('文件队列大小不合法');error.status=413;throw error;}let payload=JSON.stringify(body);if(item.file){payload=new FormData();payload.append('file',item.file);}const sendBusiness=async()=>{if(item.collectionServer){const latest=serverCollection(await api('/v1/collection-orders/'+encodeURIComponent(item.collectionId)),current);guardCollection({...latest,records:latest.records.filter(row=>row.requestId!==item.requestId)},current,item.path,body,registeredDevices,sourceEvents);}return api(item.path||'/v1/batches',{method:item.method||'POST',body:payload,scopeHash:current.scopeHash});};const result=item.collectionId||item.path==='/v1/collection-orders'?await deliverKnownOnce(item,{send:sendBusiness,persist:queued=>transact('queue',s=>s.put(queued)),link:received=>receiveCollection(item,received)}):await sendBusiness();operationReplies.set(item.requestId,result);if(operationReplies.size>100)operationReplies.delete(operationReplies.keys().next().value);if(item.path==='/v1/collection-orders')status('工单已保存到服务器。');else $('trace-result').textContent=describeResult(result);if(result.evidenceId){const batchId=item.batchId||decodeURIComponent((item.path||'').match(/^\/v1\/batches\/([^/]+)/)?.[1]||'');evidenceSelection={batchId,evidenceId:result.evidenceId};currentEvidence=$('batch-list').value===batchId?result.evidenceId:undefined;await transact('identity',s=>s.put(evidenceSelection,'evidence:'+current.scopeHash));}},remove:id=>transact('queue',s=>s.delete(id)),save:item=>transact('queue',s=>s.put(item))});if(!active())return;
+   const remaining=scopedItems(await transact('queue',s=>s.getAll()),current);
+   if(!active())return;
+   pendingProjection=remaining;$('pending').textContent=String(remaining.length);renderQueue();if(remaining.some(x=>x.blocked))status('当前账户存在需处理的同步冲突，记录已保留。');}finally{syncing=false;renderCollection();}}
 async function cycle(){
  const identity=actor;if(disposed||!identity)return;
  try{
@@ -511,7 +526,15 @@ databaseReady.then(async()=>{
  if(await transact('identity',s=>s.get('logoutPending'))){try{await api('/v1/session',{method:'DELETE'});await transact('identity',s=>s.delete('logoutPending'));}catch{}status('已退出，请主动连接会话。');return;}
  const saved=await transact('identity',s=>s.get('current'));
  try{const current=await api('/v1/me');if(saved&&saved.scopeHash!==current.scopeHash)clearVisible(true);await acceptActor(current);await syncQueue();await refresh();await loadData();timer=setTimeout(cycle,15000);}
- catch(error){if([401,403].includes(error.status)){await dropActor();status('请连接本地会话。');return;}if(validQueueActor(saved)){actor=saved;renderSession(true);await loadCollection();$('organization').value=saved.organization||'Org1MSP';pendingProjection=scopedItems(await transact('queue',s=>s.getAll()),actor);const snapshot=await transact('snapshots',s=>s.get(snapshotKey()));if(usableSnapshot(snapshot))draw(snapshot.data,true);$('pending').textContent=String(scopedItems(await transact('queue',s=>s.getAll()),actor).length);renderQueue();}else{clearVisible();status('离线身份租期已过，请联网重新认证。');}}
+ catch(error){if([401,403].includes(error.status)){await dropActor();status('请连接本地会话。');return;}if(validQueueActor(saved)){actor=saved;renderSession(true);await loadCollection();$('organization').value=saved.organization||'Org1MSP';
+ const key=snapshotKey(),request=dashboardController;
+ const [queue,snapshot]=await Promise.all([transact('queue',s=>s.getAll()),transact('snapshots',s=>s.get(key))]);
+ if(disposed||actor!==saved||!validQueueActor(saved))return;
+ pendingProjection=scopedItems(queue,saved);
+ if(request===dashboardController&&snapshotKey()===key&&!showCached(snapshot)){
+   showMissingDashboard();status('观测快照已过期或不可用。工单和待同步记录仍保存在本机。');
+ }
+ $('pending').textContent=String(pendingProjection.length);renderQueue();}else{clearVisible();status('离线身份租期已过，请联网重新认证。');}}
 });
 
 let reviewItems=[];

@@ -64,6 +64,8 @@ uv pip sync --python .venv/bin/python requirements.local.lock
 .venv/bin/python tools/start_app.py --no-open
 ```
 
+交班示例中，可在「换台电脑继续核对」下导出整班待办。即使只搜索了一个鱼种，清单也包含其他鱼种的待核对记录，并单列已修正行。
+
 首次联网打开工作台并完成静态资源缓存后，断网也能查看已保存的观测图表。切换账号会清空当前视图。图表组件加载失败时，仍可展开数据表核对原始记录。
 
 终端会给出本机访问地址。检查环境是否就绪：
@@ -104,3 +106,11 @@ uv pip sync --python .venv/bin/python requirements.local.lock
 ## 参与
 
 提交问题或改动前请看[贡献说明](CONTRIBUTING.md)；安全问题见[安全反馈](SECURITY.md)。代码以 [MIT](LICENSE) 许可发布。
+
+[参与贡献](CONTRIBUTING.md) · [社区准则](CODE_OF_CONDUCT.md) · [安全说明](SECURITY.md) · [私下报告安全问题](https://github.com/Chumaniac/marine-fisheries-app/security/advisories/new)
+
+### 断网后继续采集
+
+离线查看观测时，请核对保存时间。工作台只展示当前账户、站点、鱼种匹配且未满 24 小时的快照。快照过期后，工单和待同步记录仍保留。恢复连接后先查看待同步列表，遇到冲突请核对原请求。
+
+支持 Web Locks 的浏览器会让同一来源的窗口依次读取和同步本机队列。其他环境仅在当前页面合并同步请求，建议只开一个工作台。收件确认仍以服务端回执为准。

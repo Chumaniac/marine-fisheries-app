@@ -83,8 +83,8 @@ for(const raw of ['bad','null','x'.repeat(2049),JSON.stringify({...saved,ids:['f
 // Exercise the same fixed register and pure functions used by the single-file page.
 const sheetCode=script.slice(script.indexOf('  const slips=['),script.indexOf('  const corrections=[];'));
 const csvCode=script.match(/function csvLine[\s\S]*?\n  }/)[0];
-const {readProgress,readCorrections,slips,auditSheet,sheetSelection,sheetCSV,csvLine}=Function(
-  csvCode+'\n'+sheetCode+'\nreturn {readProgress,readCorrections,slips,auditSheet,sheetSelection,sheetCSV,csvLine};'
+const {readProgress,readCorrections,slips,auditSheet,sheetSelection,sheetCSV,handoverCSV,csvLine}=Function(
+  csvCode+'\n'+sheetCode+'\nreturn {readProgress,readCorrections,slips,auditSheet,sheetSelection,sheetCSV,handoverCSV,csvLine};'
 )();
 assert.deepEqual(readCorrections('[7,3]'),[7,3]);
 const shift='marine.sample.1009.am.v1';
@@ -113,6 +113,9 @@ assert.equal(original[3].reason,'');
 assert.equal(original[4].errors.length,2,'show every issue but count the line only once');
 const corrected=[7,3,6];
 const finished=auditSheet(slips,corrected);
+assert.equal(handoverCSV(original).length,5);
+assert.deepEqual(handoverCSV(auditSheet(slips,[7])).slice(1).map(line=>line.split(',').slice(1,3)),[['待核对','3'],['待核对','6'],['已修正','7']]);
+assert.ok(handoverCSV(finished).slice(1).every(line=>line.includes('已修正')));
 assert.equal(finished.length,original.length);
 assert.equal(finished[5].record.requestId,'LAN-1006');
 assert.deepEqual(lines(finished,'pending'),[]);
