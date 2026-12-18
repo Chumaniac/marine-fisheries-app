@@ -4,22 +4,15 @@
 
 [![Build](https://github.com/Chumaniac/marine-fisheries-app/actions/workflows/user-edition.yml/badge.svg?branch=main)](https://github.com/Chumaniac/marine-fisheries-app/actions/workflows/user-edition.yml) [![License](https://img.shields.io/badge/license-MIT-555)](LICENSE)
 
-登记渔获，筛出漏填或需要复核的样本，跟踪每批渔获的加工、冷链和交付进度。
+交班前，找出重复的登记编号、漏填的渔获量和无效的作业时长。对照原单修正后，可以只把待处理的行交给下一班。
 
-交班时，输入登记编号或鱼种，核对重复和漏填的行。下载的 CSV 只包含当前显示的记录。采集工作台有未提交内容时，点「继续填写」可回到上次编辑的字段。
+**[用 7 条示例记录检查交班表](https://chumaniac.github.io/marine-fisheries-app/#handover)** · [看三种鱼的渔获趋势](https://chumaniac.github.io/marine-fisheries-app/) · [下载桌面版](https://github.com/Chumaniac/marine-fisheries-app/releases/latest)
 
-**[查看渔获趋势](https://chumaniac.github.io/marine-fisheries-app/)** · **[试一试交班检查](https://chumaniac.github.io/marine-fisheries-app/#handover)**
-
-在网页示例中，拖动曲线下方的时间条即可对比三种鱼。查看最近 90 分钟的七次模拟观测均值，点击最高点或最低点定位到对应时刻。模拟离线时，曲线、表格和下载文件都只保留历史观测。
-
-Mac 工作台在图表下列出起点、最高点和最近一分钟的记录数。断网或读取缓存时只显示历史观测，预测过期后会自动隐藏数值。
+网页、Windows 和 Linux 版使用模拟数据。要登记实际渔获、离线保存、联网同步或追踪加工和冷链交付，请使用 Mac 工作台。
 
 ## 下载
 
 [Windows x64](https://github.com/Chumaniac/marine-fisheries-app/releases/latest/download/Marine-offline-windows-x64.zip) · [Mac（Apple 芯片）](https://github.com/Chumaniac/marine-fisheries-app/releases/latest/download/Marine-macos-arm64.zip) · [Linux x64](https://github.com/Chumaniac/marine-fisheries-app/releases/latest/download/Marine-offline-linux-x64.tar.gz)
-
-- **Mac 版**可录入实际渔获，断网时先保存，联网后同步。图片识别需自行配置模型。
-- **网页、Windows 和 Linux 演示版**使用模拟数据，可按鱼种查看趋势，调整识别分数门槛，下载待复核清单。
 
 解压后，Windows 双击 `Marine.exe`，Linux 运行 `./Marine`。使用时保留终端窗口，按 Ctrl+C 退出。
 
@@ -31,11 +24,15 @@ Mac 工作台在图表下列出起点、最高点和最近一分钟的记录数�
 
 1. 选「重复编号」，展开第 4 行。两张原单显示第 7 行抄错了编号，点「按原单修正第 7 行」。两行都会保留。
 2. 选「漏填或无效」，核对渔获量和作业时长。渔获可以是 0 公斤，时长必须大于 0。
-3. 下载当前清单，按原表行号和核对原因交接。要带走完整登记表，先选「全部」。
+3. 按 F8 跳到下一条待核对记录。下载 CSV 时只会导出当前显示的行。要带走完整登记表，先清空搜索，再选「全部」。
 
-修正可以逐步撤销，刷新后恢复示例。此演示只检查编号、渔获量和作业时长，不会提交交班或修改真实记录。
+**换台电脑继续**　刷新前展开「换台电脑继续核对」，点「保存进度」。在另一台电脑点「打开进度文件」，已修正的行会合并，已有修改会保留。合并后可逐条撤销。进度文件只适用于这张示例表，不会提交交班。
 
-## 可以做什么
+## 看趋势时怎样区分观测和预测
+
+在网页示例里拖动时间条，点击最高点或最低点定位观测时刻。切到模拟离线后，曲线、表格和下载内容只保留历史观测。Mac 工作台会在断网、读取缓存或预测过期时隐藏预测值。
+
+## 在 Mac 工作台登记实际渔获
 
 - 创建采集工单，录入或导入观测记录。
 - 检查缺失字段、单位和传感器标记，找出需要核对的记录。
@@ -51,7 +48,11 @@ Mac 工作台在图表下列出起点、最高点和最近一分钟的记录数�
 
 安装包没有经过 Apple 公证，系统可能会拦截。可以用发行页的 `SHA256SUMS` 核对下载的文件，或者改为从源码运行。
 
-## 从源码运行
+## 给开发者
+
+交班练习是[独立示例](showcase/index.html)，运行 `node tests/test_showcase.mjs` 可检查它。实际采集从[网页表单](web/src/collection-input.js)进入 [Python 接口](marine/api.py)，[工单](marine/collection_orders.py)与[数据质量检查](marine/data_quality.py)分别处理保存和复核。修改工作台后运行 `npm --prefix web test`。
+
+### 从源码运行
 
 需要 macOS 或 Linux、Python 3.12 和 [uv](https://docs.astral.sh/uv/)。
 
