@@ -119,7 +119,7 @@ SOFTWARE.
           <button>保存新工单</button>
         </form>
         <p id="collection-context" role="status">连接后可开始作业。</p><p id="collection-window" class="hint"></p>
-        <section id="collection-input-guard" class="collection-input-guard" aria-labelledby="collection-input-title" hidden><h3 id="collection-input-title" tabindex="-1">当前录入尚未提交</h3><p id="collection-input-status" role="status" aria-live="polite"></p><div class="actions"><button id="collection-input-review" type="button" hidden>核对最新信息，保留文本并重选来源</button><button id="collection-input-discard" type="button">放弃未提交输入</button></div><p class="hint">只处理当前表单输入，不删除本机待同步记录、已收件回执或原工单。</p></section><div id="collection-active" hidden>
+        <section id="collection-input-guard" class="collection-input-guard" aria-labelledby="collection-input-title" hidden><h3 id="collection-input-title" tabindex="-1">当前录入尚未提交</h3><p id="collection-input-status" role="status" aria-live="polite"></p><div class="actions"><div class="actions" id="collection-resume"></div><button id="collection-input-review" type="button" hidden>核对最新信息，保留文本并重选来源</button><button id="collection-input-discard" type="button">放弃未提交输入</button></div><p class="hint">只处理当前表单输入，不删除本机待同步记录、已收件回执或原工单。</p></section><div id="collection-active" hidden>
           <section id="collection-journey" class="collection-journey" aria-labelledby="collection-journey-title" hidden><h3 id="collection-journey-title"></h3><p id="collection-journey-state" role="status" aria-live="polite"></p><dl id="collection-journey-counts"></dl><div class="actions"><a id="collection-next-step" href="#collection-sources">继续当前工单</a></div></section>
           <nav aria-label="本次作业步骤" class="actions"><a href="#classify-form">1. 选择或登记观测</a><a href="#environment-form">2. 环境读数</a><a href="#catch-form">3. 渔获关联</a><a href="#batch-form">4. 批次关联</a></nav>
           <label id="collection-source-picker">当前页可关联来源<select id="collection-sources" multiple size="4"></select></label>
@@ -945,7 +945,7 @@ SOFTWARE.
         </p>
       </details>
     </main>
-    <script src="/app.js?v=42" defer>
+    <script src="/app.js?v=43" defer>
     </script>
   </body>
 </html>

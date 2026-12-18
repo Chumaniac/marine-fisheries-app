@@ -675,6 +675,27 @@ function renderCollectionInputGuard(){
  const owner=value.owner?.orderId?'工单 '+value.owner.orderId+' · 版本 '+value.owner.revision:'未绑定工单的录入';
  const labels={'collection-form':'工单','environment-form':'环境记录','catch-form':'渔获记录','batch-form':'批次',sources:'来源'};
  const pending=value.forms.map(form=>labels[form]).join('、');
+ const resume=$('collection-resume');
+ resume.replaceChildren();
+ if(!value.changed&&!inputReviewBusy&&value.current?.scopeHash){
+  for(const form of value.forms){
+   const button=document.createElement('button');
+   button.type='button';
+   button.textContent='继续填写'+labels[form];
+   button.onclick=()=>{
+    const index=collectionInputs.resumeAt(form,collectionInputContext());
+    if(inputReviewBusy||index===null)return;
+    const control=form==='sources'?$('collection-sources'):$(form).elements.item(index);
+    if(!control||control.matches(':disabled')||!control.getClientRects().length){
+     $('collection-input-status').textContent='该字段当前不可用，请先核对工单状态。';return;
+    }
+    control.focus({preventScroll:true});
+    control.scrollIntoView({block:'center'});
+   };
+   resume.append(button);
+  }
+ }
+ resume.hidden=!resume.childElementCount;
  $('collection-input-title').textContent+=pending?' · '+pending:'';
  $('collection-input-status').textContent=inputReviewBusy?'正在核对当前工单与来源，原文本和数量仍保留…':value.changed?(value.owner?.orderId&&value.owner.orderId!==value.current?.orderId?'原输入仍属于'+owner+'。请返回原工单继续，或明确放弃输入后重新填写。':'原输入仍属于'+owner+'。当前工单或来源信息已变化；核对后保留文本，重新选择所需来源再提交。'):'这些输入属于'+owner+'。切换前可以继续处理，或明确放弃这些未提交输入。';
  $('collection-input-review').textContent=value.owner?.orderId===null&&value.current?.orderId?'将未绑定输入用于当前工单，并重选来源':'核对最新信息，保留文本并重选来源';$('collection-input-review').hidden=!value.changed;collectionButton('collection-input-review',Boolean(value.owner?.orderId&&value.owner.orderId!==value.current?.orderId)||inputReviewBusy||mode==='offline'||!validQueueActor(actor)||Boolean(currentCollection()?.readOnly));collectionButton('collection-input-discard',inputReviewBusy);
@@ -689,7 +710,9 @@ function watchCollectionInput(event){
   if(relevant&&!approveInputSwitch()){event.stopImmediatePropagation();event.target.value=id==='filter-site'?lastInputFilters.site:lastInputFilters.species;renderCollectionInputGuard();return;}
   if(relevant)clearCollectionInputs();lastInputFilters={site:$('filter-site').value,species:$('filter-species').value};return;
  }
- const form=event.target.closest?.('form')?.id;if(protectedInputForms.includes(form)||id==='collection-sources'){collectionInputs.touch(id==='collection-sources'?'sources':form,collectionInputContext());renderCollectionInputGuard();}
+ const form=event.target.closest?.('form')?.id;if(protectedInputForms.includes(form)||id==='collection-sources'){const source=id==='collection-sources';
+  const index=source?0:Array.prototype.indexOf.call($(form).elements,event.target);
+  collectionInputs.touch(source?'sources':form,collectionInputContext(),index);renderCollectionInputGuard();}
 }
 function protectCollectionExit(event){if(collectionInputs.state(collectionInputContext()).dirty){event.preventDefault();event.returnValue='';}}
 document.addEventListener('input',watchCollectionInput,true);window.addEventListener('beforeunload',protectCollectionExit);

@@ -46,3 +46,23 @@ test('a source receipt cannot replace another order or a newer catch selection',
  assert.equal(guard.acceptSources(guard.ticket('sources'),a,{...a,revision:2}),true);
  assert.equal(guard.state(a).dirty,0);
 });
+
+test('resume only the last edited field in the current scope and order',()=>{
+ const guard=createCollectionInputGuard();
+ guard.touch('catch-form',a,1);
+ const ticket=guard.ticket('catch-form');
+ guard.touch('catch-form',a,3);
+ guard.saved('catch-form',ticket);
+ assert.equal(guard.resumeAt('catch-form',a),3);
+ assert.equal(guard.resumeAt('catch-form',b),null);
+ guard.requireReview();
+ assert.equal(guard.resumeAt('catch-form',a),null);
+ guard.ack(a);
+ assert.equal(guard.resumeAt('catch-form',a),3);
+ assert.equal(guard.resumeAt('catch-form',{...a,scopeHash:'another'}),null);
+ guard.saved('catch-form',guard.ticket('catch-form'));
+ assert.equal(guard.resumeAt('catch-form',a),null);
+ guard.touch('sources',a,0);
+ guard.clear();
+ assert.equal(guard.resumeAt('sources',a),null);
+});

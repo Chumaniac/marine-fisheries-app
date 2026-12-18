@@ -91,6 +91,11 @@ for(const invalid of ['[7,7]','["3"]','{}','null','[2]','[1,3,7]','[', ' '.repea
 assert.deepEqual(sheetSelection(auditSheet(slips,[7,3]),'fixed').map(row=>row.line),[3,7]);
 const lines=(rows,filter)=>sheetSelection(rows,filter).map(row=>row.line);
 const original=auditSheet(slips,[]);
+assert.deepEqual(sheetSelection(original,'all',' lan-1003 ').map(row=>row.line),[4,7]);
+assert.deepEqual(sheetSelection(original,'pending','带鱼').map(row=>row.line),[3,6]);
+assert.equal(sheetSelection(original,'all','.*').length,0);
+assert.equal(sheetSelection(original,'duplicate','鳀鱼').length,1,'audit the full sheet before searching');
+
 assert.deepEqual(lines(original,'all'),[2,3,4,5,6,7,8]);
 assert.deepEqual(lines(original,'pending'),[3,4,6,7]);
 assert.deepEqual(lines(original,'fields'),[3,6]);
