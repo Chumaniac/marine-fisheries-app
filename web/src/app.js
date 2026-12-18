@@ -694,6 +694,32 @@ function renderCollectionInputGuard(){
    };
    resume.append(button);
   }
+  if(value.forms.some(id=>id!=='sources')){
+   const check=document.createElement('button');
+   check.type='button';
+   check.textContent='定位漏填或填错的项';
+   check.onclick=()=>{
+    const state=collectionInputs.state(collectionInputContext());
+    if(inputReviewBusy||state.changed||!state.current?.scopeHash||!state.dirty)return;
+    const status=$('collection-input-status');
+    status.dataset.checked='true';
+    let count=0,first;
+    for(const id of state.forms){
+     if(id==='sources')continue;
+     for(const field of $(id).elements){
+      if(!field.willValidate||field.validity.valid||!field.getClientRects().length)continue;
+      count++;
+      first??=field;
+     }
+    }
+    if(!first){status.textContent='可编辑的字段已通过格式检查，提交前请核对数据和来源。';return;}
+    status.textContent='还有 '+count+' 项需要检查，已定位第一项。';
+    first.focus({preventScroll:true});
+    first.scrollIntoView({block:'center'});
+    first.reportValidity();
+   };
+   resume.append(check);
+  }
  }
  resume.hidden=!resume.childElementCount;
  $('collection-input-title').textContent+=pending?' · '+pending:'';
@@ -712,6 +738,10 @@ function watchCollectionInput(event){
  }
  const form=event.target.closest?.('form')?.id;if(protectedInputForms.includes(form)||id==='collection-sources'){const source=id==='collection-sources';
   const index=source?0:Array.prototype.indexOf.call($(form).elements,event.target);
+  // Refresh a previous validation message on the next edit.
+  if($('collection-input-status').dataset.checked){
+   delete $('collection-input-status').dataset.checked;delete $('collection-input-guard').dataset.inputState;
+  }
   collectionInputs.touch(source?'sources':form,collectionInputContext(),index);renderCollectionInputGuard();}
 }
 function protectCollectionExit(event){if(collectionInputs.state(collectionInputContext()).dirty){event.preventDefault();event.returnValue='';}}
